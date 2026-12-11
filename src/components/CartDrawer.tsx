@@ -12,7 +12,7 @@ import {
   ENGRAVING_PRICE,
   formatSom,
   getWhatsAppUrl,
-  getWholesaleDiscountRate,
+  getCashbackRate,
   INSTAGRAM_URL,
   LAPTOPS,
   PACKAGING_OPTIONS,
@@ -39,6 +39,7 @@ export interface ConfirmedOrder {
   paymentMethod: 'cod' | 'transfer';
   totalUnits: number;
   total: number;
+  cashback: number;
   itemsSummary: { name: string; configLabel: string; quantity: number; lineTotal: number }[];
 }
 
@@ -62,9 +63,6 @@ export function CartDrawer({
   onRemoveItem,
   onClearCart,
 }: CartDrawerProps) {
-  const [promoInput, setPromoInput] = useState('');
-  const [promoApplied, setPromoApplied] = useState(false);
-  const [promoMessage, setPromoMessage] = useState<string | null>(null);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [customerName, setCustomerName] = useState('');
   const [phone, setPhone] = useState('');
@@ -90,7 +88,7 @@ export function CartDrawer({
       if (!product) return null;
       const config = product.configs.find((c) => c.id === item.configId) ?? product.configs[0];
       const pkg =
-        PACKAGING_OPTIONS.find((p) => p.id === item.packagingId) ?? PACKAGING_OPTIONS[1];
+        PACKAGING_OPTIONS.find((p) => p.id === item.packagingId) ?? PACKAGING_OPTIONS[0];
       const unitPrice =
         product.basePrice +
         (config?.priceDelta ?? 0) +
@@ -110,32 +108,15 @@ export function CartDrawer({
   const totalUnits = resolvedItems.reduce((sum, entry) => sum + entry.quantity, 0);
   const subtotal = resolvedItems.reduce((sum, entry) => sum + entry.lineTotal, 0);
 
-  const wholesaleRate = getWholesaleDiscountRate(totalUnits);
-  const wholesaleDiscount = Math.round(subtotal * wholesaleRate);
-  const afterWholesale = subtotal - wholesaleDiscount;
-  const promoDiscount = promoApplied ? Math.round(afterWholesale * 0.03) : 0;
-  const afterAllDiscounts = afterWholesale - promoDiscount;
+  // No discounts: the full price is paid and bulk orders earn cashback.
+  const cashbackRate = getCashbackRate(totalUnits);
+  const cashbackAmount = Math.round(subtotal * cashbackRate);
   const deliveryCost =
-    resolvedItems.length === 0 || afterAllDiscounts >= FREE_DELIVERY_THRESHOLD ? 0 : DELIVERY_FEE;
-  const grandTotal = afterAllDiscounts + deliveryCost;
+    resolvedItems.length === 0 || subtotal >= FREE_DELIVERY_THRESHOLD ? 0 : DELIVERY_FEE;
+  const grandTotal = subtotal + deliveryCost;
 
   const unitsToTier5 = Math.max(0, 5 - totalUnits);
   const unitsToTier10 = Math.max(0, 10 - totalUnits);
-
-  const handleApplyPromo = (e: React.FormEvent) => {
-    e.preventDefault();
-    const code = promoInput.trim().toUpperCase();
-    if (code === 'MEGA5') {
-      setPromoApplied(true);
-      setPromoMessage('Дополнительная скидка 3% по промокоду MEGA5 применена');
-    } else if (!code) {
-      setPromoApplied(false);
-      setPromoMessage(null);
-    } else {
-      setPromoApplied(false);
-      setPromoMessage('Промокод не найден (попробуйте MEGA5)');
-    }
-  };
 
   const handleSubmitOrder = (e: React.FormEvent) => {
     e.preventDefault();
@@ -155,6 +136,7 @@ export function CartDrawer({
       paymentMethod,
       totalUnits,
       total: grandTotal,
+      cashback: cashbackAmount,
       itemsSummary: resolvedItems.map((entry) => ({
         name: entry.product.name,
         configLabel: `${entry.config.label} · ${entry.pkg.label}${
@@ -166,9 +148,6 @@ export function CartDrawer({
     });
     onClearCart();
     setCheckoutOpen(false);
-    setPromoApplied(false);
-    setPromoInput('');
-    setPromoMessage(null);
   };
 
   const handleResetAndClose = () => {
@@ -207,26 +186,26 @@ export function CartDrawer({
           </button>
         </div>
 
-        {/* Mix & Match Wholesale Progress Strip */}
+        {/* Cashback progress strip */}
         {!confirmedOrder && resolvedItems.length > 0 && (
           <div className="px-6 py-3 bg-[#F7F7F5] border-b border-[#EAEAE4] text-xs">
             {totalUnits < 5 ? (
               <div className="text-[#4B515C]">
-                Mix & Match опт: добавьте ещё{' '}
+                Добавьте ещё{' '}
                 <span className="font-mono-tabular font-semibold text-[#111317]">
                   {unitsToTier5} шт.
                 </span>{' '}
-                любых моделей для скидки <span className="font-semibold text-blue-700">5%</span> (от 10 шт. —{' '}
-                <span className="font-semibold text-blue-700">10%</span>).
+                любых моделей для кэшбэка <span className="font-semibold text-blue-700">3%</span> (от 10 шт. —{' '}
+                <span className="font-semibold text-blue-700">5%</span>).
               </div>
             ) : totalUnits < 10 ? (
               <div className="text-emerald-800 font-medium">
-                Мелкий опт (5+ шт.): скидка 5% активна · Ещё{' '}
-                <span className="font-mono-tabular font-semibold">{unitsToTier10} шт.</span> до скидки 10%.
+                От 5 шт.: кэшбэк 3% · Ещё{' '}
+                <span className="font-mono-tabular font-semibold">{unitsToTier10} шт.</span> до кэшбэка 5%.
               </div>
             ) : (
               <div className="text-emerald-800 font-semibold">
-                Опт Mix & Match (10+ шт.): максимальная скидка 10% применена.
+                От 10 шт.: максимальный кэшбэк 5%.
               </div>
             )}
           </div>
@@ -289,6 +268,12 @@ export function CartDrawer({
                   <span>Итого к оплате</span>
                   <span className="font-mono-tabular">{formatSom(confirmedOrder.total)}</span>
                 </div>
+                {confirmedOrder.cashback > 0 && (
+                  <div className="flex justify-between text-xs font-semibold text-emerald-700">
+                    <span>Ваш кэшбэк</span>
+                    <span className="font-mono-tabular">{formatSom(confirmedOrder.cashback)}</span>
+                  </div>
+                )}
               </div>
 
               <div className="space-y-2.5">
@@ -296,7 +281,11 @@ export function CartDrawer({
                   href={getWhatsAppUrl(
                     `Здравствуйте! Заявка ${confirmedOrder.orderNumber} (${confirmedOrder.customerName}): ${confirmedOrder.itemsSummary
                       .map((i) => `${i.name} × ${i.quantity} шт.`)
-                      .join(', ')}. Итого: ${formatSom(confirmedOrder.total)}.`
+                      .join(', ')}. Итого: ${formatSom(confirmedOrder.total)}.${
+                      confirmedOrder.cashback > 0
+                        ? ` Кэшбэк: ${formatSom(confirmedOrder.cashback)}.`
+                        : ''
+                    }`
                   )}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -332,8 +321,8 @@ export function CartDrawer({
                 Заказ пока пуст
               </div>
               <p className="text-sm text-[#575D68] max-w-xs mx-auto">
-                Выбирайте от 1 ноутбука в розницу или комбинируйте разные модели Mix & Match (от 5 и
-                10 шт.) для оптовой скидки до 10%.
+                Выбирайте от 1 ноутбука. К каждому в подарок зарядка, сумка, коврик и мышка. От 5 шт.
+                — кэшбэк 3%, от 10 шт. — 5%.
               </p>
             </div>
           ) : checkoutOpen ? (
@@ -486,37 +475,6 @@ export function CartDrawer({
                   </div>
                 </div>
               ))}
-
-              {/* Promo Code Input */}
-              <form onSubmit={handleApplyPromo} className="pt-2">
-                <label className="block text-xs text-[#575D68] mb-1.5">
-                  Промокод (например, <span className="font-mono-tabular">MEGA5</span>)
-                </label>
-                <div className="flex gap-2">
-                  <input
-                    type="text"
-                    value={promoInput}
-                    onChange={(e) => setPromoInput(e.target.value)}
-                    placeholder="Введите код"
-                    className="flex-1 rounded-lg border border-[#DCDCD5] px-3 py-2 text-xs font-mono-tabular uppercase text-[#111317] focus:border-blue-700 focus:outline-none"
-                  />
-                  <button
-                    type="submit"
-                    className="px-4 py-2 rounded-lg border border-[#DCDCD5] bg-[#F7F7F5] hover:bg-[#EAEAE4] text-xs font-semibold text-[#111317] transition-colors whitespace-nowrap shrink-0"
-                  >
-                    Применить
-                  </button>
-                </div>
-                {promoMessage && (
-                  <p
-                    className={`mt-1.5 text-xs ${
-                      promoApplied ? 'text-emerald-700' : 'text-[#575D68]'
-                    }`}
-                  >
-                    {promoMessage}
-                  </p>
-                )}
-              </form>
             </div>
           )}
         </div>
@@ -529,18 +487,10 @@ export function CartDrawer({
                 <span>Товары ({totalUnits} шт.)</span>
                 <span className="font-mono-tabular text-[#111317]">{formatSom(subtotal)}</span>
               </div>
-              {wholesaleDiscount > 0 && (
-                <div className="flex justify-between text-emerald-700 font-medium">
-                  <span>Оптовая скидка Mix & Match ({Math.round(wholesaleRate * 100)}%)</span>
-                  <span className="font-mono-tabular">−{formatSom(wholesaleDiscount)}</span>
-                </div>
-              )}
-              {promoDiscount > 0 && (
-                <div className="flex justify-between text-emerald-700">
-                  <span>Промокод MEGA5 (3%)</span>
-                  <span className="font-mono-tabular">−{formatSom(promoDiscount)}</span>
-                </div>
-              )}
+              <div className="flex justify-between text-[#575D68]">
+                <span>В подарок</span>
+                <span className="text-[#111317]">зарядка, сумка, коврик, мышка</span>
+              </div>
               <div className="flex justify-between text-[#575D68]">
                 <span>Доставка по Бишкеку / КР</span>
                 <span className="font-mono-tabular text-[#111317]">
@@ -555,6 +505,12 @@ export function CartDrawer({
                 {formatSom(grandTotal)}
               </span>
             </div>
+            {cashbackAmount > 0 && (
+              <div className="flex justify-between text-xs font-semibold text-emerald-700">
+                <span>Кэшбэк {Math.round(cashbackRate * 100)}%</span>
+                <span className="font-mono-tabular">{formatSom(cashbackAmount)}</span>
+              </div>
+            )}
 
             {checkoutOpen ? (
               <button

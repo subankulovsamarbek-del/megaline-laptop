@@ -11,7 +11,7 @@ export type CpuFamily = 'Intel Core i5' | 'Intel Core i7' | 'AMD Ryzen' | 'Apple
 export type ScreenSizeGroup = '13.3"–13.5"' | '14.0"' | '15.6"–16.0"';
 
 export interface PackagingOption {
-  id: 'device-only' | 'with-charger' | 'renewed-box';
+  id: 'gift-kit';
   label: string;
   hint: string;
   priceDelta: number;
@@ -72,26 +72,17 @@ export const CPU_FAMILIES: CpuFamily[] = [
 ];
 export const SCREEN_SIZES: ScreenSizeGroup[] = ['13.3"–13.5"', '14.0"', '15.6"–16.0"'];
 
+// Every laptop ships the same way: renewed, without the original box, with free gifts.
 export const PACKAGING_OPTIONS: PackagingOption[] = [
   {
-    id: 'device-only',
-    label: 'Только устройство',
-    hint: 'Базовая оптовая цена без блока питания',
+    id: 'gift-kit',
+    label: 'Renewed · без коробки',
+    hint: 'В подарок: зарядка, сумка, коврик и мышка',
     priceDelta: 0,
   },
-  {
-    id: 'with-charger',
-    label: 'С зарядкой',
-    hint: 'Оригинальный адаптер питания + силовой кабель',
-    priceDelta: 1200,
-  },
-  {
-    id: 'renewed-box',
-    label: 'Renewed (в коробке)',
-    hint: 'Оригинальное ЗУ + новая фирменная упаковка',
-    priceDelta: 2400,
-  },
 ];
+
+export const GIFT_ITEMS = ['Зарядка', 'Сумка', 'Коврик', 'Мышка'];
 
 export const ENGRAVING_PRICE = 500;
 
@@ -348,9 +339,10 @@ export function formatSom(value: number): string {
   return `${value.toLocaleString('ru-RU')} сом`;
 }
 
-export function getWholesaleDiscountRate(totalUnits: number): number {
-  if (totalUnits >= 10) return 0.1;
-  if (totalUnits >= 5) return 0.05;
+// No discounts: bulk orders earn cashback instead (3% from 5 units, 5% from 10 units).
+export function getCashbackRate(totalUnits: number): number {
+  if (totalUnits >= 10) return 0.05;
+  if (totalUnits >= 5) return 0.03;
   return 0;
 }
 

@@ -26,7 +26,7 @@ import {
   LaptopGrade,
   LaptopProduct,
   LAPTOPS,
-  PACKAGING_OPTIONS,
+  GIFT_ITEMS,
   PackagingOption,
   SCREEN_SIZES,
   ScreenSizeGroup,
@@ -170,7 +170,7 @@ export function App() {
   const handleAddToCart = (
     product: LaptopProduct,
     configId?: string,
-    packagingId: PackagingOption['id'] = 'device-only',
+    packagingId: PackagingOption['id'] = 'gift-kit',
     engraving = false,
     quantity = 1
   ) => {
@@ -336,8 +336,8 @@ export function App() {
 
                 <p className="mt-3.5 text-sm sm:text-base text-[#4B515C] leading-relaxed max-w-xl">
                   HP EliteBook, Dell Latitude, Lenovo ThinkPad, Apple MacBook и Microsoft Surface в
-                  наличии на складе в Бишкеке. Выбирайте от 1 устройства или собирайте оптовый микс
-                  Mix & Match со скидкой до 10%.
+                  наличии на складе в Бишкеке. Все ноутбуки Renewed, без коробки, и к каждому в подарок
+                  зарядка, сумка, коврик и мышка. От 5 шт. — кэшбэк 3%, от 10 шт. — 5%.
                 </p>
 
                 <div className="mt-6 flex flex-wrap items-center gap-3">
@@ -394,18 +394,18 @@ export function App() {
               </div>
               <div>
                 <div className="font-mono-tabular text-xl font-bold text-[#111317]">
-                  −5% / −10%
+                  3% / 5%
                 </div>
                 <div className="text-xs text-[#575D68] mt-1">
-                  Скидка Mix & Match при заказе от 5 и 10 шт.
+                  Кэшбэк при заказе от 5 и от 10 шт.
                 </div>
               </div>
               <div>
                 <div className="font-mono-tabular text-xl font-bold text-[#111317]">
-                  3 варианта
+                  4 подарка
                 </div>
                 <div className="text-xs text-[#575D68] mt-1">
-                  Только устройство · С зарядкой · Renewed
+                  Зарядка · сумка · коврик · мышка
                 </div>
               </div>
               <div>
@@ -770,7 +770,7 @@ export function App() {
                                 <button
                                   type="button"
                                   onClick={() =>
-                                    handleAddToCart(laptop, laptop.configs[0]?.id, 'device-only', false, 1)
+                                    handleAddToCart(laptop, laptop.configs[0]?.id, 'gift-kit', false, 1)
                                   }
                                   className={`flex-1 py-2 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap shrink-0 ${
                                     isAdded1
@@ -794,9 +794,9 @@ export function App() {
                                 <button
                                   type="button"
                                   onClick={() =>
-                                    handleAddToCart(laptop, laptop.configs[0]?.id, 'device-only', false, 5)
+                                    handleAddToCart(laptop, laptop.configs[0]?.id, 'gift-kit', false, 5)
                                   }
-                                  title="Добавить партию 5 шт. (−5%)"
+                                  title="Добавить партию 5 шт. (кэшбэк 3%)"
                                   className={`py-2 px-2.5 rounded-lg border text-xs font-mono-tabular font-semibold transition-colors whitespace-nowrap shrink-0 ${
                                     isAdded5
                                       ? 'border-emerald-700 bg-emerald-700 text-white'
@@ -883,7 +883,7 @@ export function App() {
                                   <button
                                     type="button"
                                     onClick={() =>
-                                      handleAddToCart(laptop, laptop.configs[0]?.id, 'device-only', false, 1)
+                                      handleAddToCart(laptop, laptop.configs[0]?.id, 'gift-kit', false, 1)
                                     }
                                     className={`px-2.5 py-1.5 rounded-md text-xs font-semibold transition-colors ${
                                       isAdded1
@@ -896,7 +896,7 @@ export function App() {
                                   <button
                                     type="button"
                                     onClick={() =>
-                                      handleAddToCart(laptop, laptop.configs[0]?.id, 'device-only', false, 5)
+                                      handleAddToCart(laptop, laptop.configs[0]?.id, 'gift-kit', false, 5)
                                     }
                                     className={`px-2.5 py-1.5 rounded-md border text-xs font-mono-tabular font-semibold transition-colors ${
                                       isAdded5
@@ -939,28 +939,28 @@ export function App() {
           </div>
         </section>
 
-        {/* Section 3: Packaging Tiers & Comparison Table */}
+        {/* Section 3: What comes with every laptop */}
         <section id="packaging" className="py-14 border-t border-[#E4E4DF]">
           <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
             <div className="max-w-2xl mb-9">
               <p className="text-xs font-medium uppercase tracking-wider text-[#575D68]">
-                Комплектация и оптовые условия
+                Комплектация и условия
               </p>
               <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#111317] mt-1 tracking-tight text-balance">
-                Три варианта поставки на выбор
+                Renewed без коробки, и 4 подарка к каждому ноутбуку
               </h2>
+              <p className="text-sm text-[#4B515C] mt-3 leading-relaxed">
+                Скидок нет: вместо них кэшбэк. От 5 шт. в заказе — кэшбэк 3%, от 10 шт. — 5%.
+              </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-              {PACKAGING_OPTIONS.map((pkg, idx) => (
-                <div key={pkg.id} className="pt-4 border-t border-[#D8D8D1]">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
+              {GIFT_ITEMS.map((gift, idx) => (
+                <div key={gift} className="pt-4 border-t border-[#D8D8D1]">
                   <div className="font-mono-tabular text-xs font-semibold text-blue-700">
-                    0{idx + 1}. {pkg.priceDelta === 0 ? 'Базовая ставка' : `+${formatSom(pkg.priceDelta)}`}
+                    0{idx + 1}. В подарок
                   </div>
-                  <h3 className="font-display text-lg font-semibold text-[#111317] mt-2">
-                    {pkg.label}
-                  </h3>
-                  <p className="text-sm text-[#4B515C] mt-2 leading-relaxed">{pkg.hint}</p>
+                  <h3 className="font-display text-lg font-semibold text-[#111317] mt-2">{gift}</h3>
                 </div>
               ))}
             </div>

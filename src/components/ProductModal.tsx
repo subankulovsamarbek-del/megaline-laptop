@@ -4,7 +4,8 @@ import {
   ENGRAVING_PRICE,
   formatSom,
   getWhatsAppUrl,
-  getWholesaleDiscountRate,
+  getCashbackRate,
+  GIFT_ITEMS,
   LaptopProduct,
   PACKAGING_OPTIONS,
   PackagingOption,
@@ -34,8 +35,6 @@ export function ProductModal({
   onAddToCart,
 }: ProductModalProps) {
   const [selectedConfigId, setSelectedConfigId] = useState<string>('');
-  const [selectedPackagingId, setSelectedPackagingId] =
-    useState<PackagingOption['id']>('with-charger');
   const [engraving, setEngraving] = useState(false);
   const [quantity, setQuantity] = useState(1);
   const [justAdded, setJustAdded] = useState(false);
@@ -43,7 +42,6 @@ export function ProductModal({
   useEffect(() => {
     if (product) {
       setSelectedConfigId(product.configs[0]?.id ?? '');
-      setSelectedPackagingId('with-charger');
       setEngraving(false);
       setQuantity(1);
       setJustAdded(false);
@@ -63,8 +61,7 @@ export function ProductModal({
 
   const activeConfig =
     product.configs.find((c) => c.id === selectedConfigId) ?? product.configs[0];
-  const activePackaging =
-    PACKAGING_OPTIONS.find((p) => p.id === selectedPackagingId) ?? PACKAGING_OPTIONS[1];
+  const activePackaging = PACKAGING_OPTIONS[0];
 
   const unitPrice =
     product.basePrice +
@@ -72,9 +69,9 @@ export function ProductModal({
     activePackaging.priceDelta +
     (engraving ? ENGRAVING_PRICE : 0);
 
-  const discountRate = getWholesaleDiscountRate(quantity);
-  const effectiveUnitPrice = Math.round(unitPrice * (1 - discountRate));
-  const totalBatchPrice = effectiveUnitPrice * quantity;
+  const cashbackRate = getCashbackRate(quantity);
+  const totalBatchPrice = unitPrice * quantity;
+  const cashbackAmount = Math.round(totalBatchPrice * cashbackRate);
 
   const handleAdd = () => {
     if (!activeConfig) return;
@@ -172,45 +169,36 @@ export function ProductModal({
 
               <div className="mt-2.5 flex flex-wrap items-baseline gap-3">
                 <span className="font-mono-tabular text-2xl font-bold text-[#111317]">
-                  {formatSom(effectiveUnitPrice)}
+                  {formatSom(unitPrice)}
                 </span>
                 <span className="text-xs text-[#575D68]">за 1 шт.</span>
-                {discountRate > 0 && (
+                {cashbackRate > 0 && (
                   <span className="font-mono-tabular text-xs font-semibold text-emerald-700">
-                    Опт −{Math.round(discountRate * 100)}% (вместо {formatSom(unitPrice)})
+                    Кэшбэк {Math.round(cashbackRate * 100)}% · {formatSom(cashbackAmount)}
                   </span>
                 )}
               </div>
 
-              {/* Packaging Selector (Skyline style) */}
+              {/* Packaging: one option, renewed without box, with gifts */}
               <div className="mt-5">
                 <div className="text-xs font-semibold uppercase tracking-wider text-[#575D68] mb-2">
-                  Комплектация (Packaging)
+                  Комплектация
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                  {PACKAGING_OPTIONS.map((pkg) => {
-                    const active = pkg.id === activePackaging.id;
-                    return (
-                      <button
-                        key={pkg.id}
-                        type="button"
-                        onClick={() => setSelectedPackagingId(pkg.id)}
-                        className={`p-3 rounded-lg border text-left transition-colors focus-visible:outline-2 focus-visible:outline-blue-700 ${
-                          active
-                            ? 'border-blue-700 bg-blue-50/70'
-                            : 'border-[#E0E0DA] bg-white hover:border-[#B5B5AE]'
-                        }`}
+                <div className="p-3 rounded-lg border border-blue-700 bg-blue-50/70">
+                  <div className="text-xs font-semibold text-[#111317]">{activePackaging.label}</div>
+                  <div className="text-[11px] text-[#575D68] mt-1 leading-snug">
+                    Без оригинальной коробки. В подарок к ноутбуку:
+                  </div>
+                  <div className="flex flex-wrap gap-1.5 mt-2">
+                    {GIFT_ITEMS.map((gift) => (
+                      <span
+                        key={gift}
+                        className="px-2 py-1 rounded-md bg-white border border-blue-200 text-[11px] font-medium text-blue-900"
                       >
-                        <div className="text-xs font-semibold text-[#111317]">{pkg.label}</div>
-                        <div className="font-mono-tabular text-[11px] text-blue-700 mt-0.5">
-                          {pkg.priceDelta === 0 ? 'База' : `+${formatSom(pkg.priceDelta)}`}
-                        </div>
-                        <div className="text-[11px] text-[#575D68] mt-1 leading-snug">
-                          {pkg.hint}
-                        </div>
-                      </button>
-                    );
-                  })}
+                        🎁 {gift}
+                      </span>
+                    ))}
+                  </div>
                 </div>
               </div>
 
@@ -267,7 +255,7 @@ export function ProductModal({
               <div className="mt-5 pt-4 border-t border-[#EAEAE4] flex flex-wrap items-center justify-between gap-4">
                 <div>
                   <div className="text-xs font-semibold uppercase tracking-wider text-[#575D68] mb-1.5">
-                    Количество (Mix & Match опт от 5 / 10 шт.)
+                    Количество (кэшбэк 3% от 5 шт. · 5% от 10 шт.)
                   </div>
                   <div className="flex items-center gap-2">
                     <div className="inline-flex items-center border border-[#DFDFD8] rounded-lg">
@@ -305,7 +293,7 @@ export function ProductModal({
                               : 'border-[#E0E0DA] text-[#4B515C] hover:bg-[#F7F7F5]'
                           }`}
                         >
-                          {preset} шт.{preset === 5 ? ' (−5%)' : preset === 10 ? ' (−10%)' : ''}
+                          {preset} шт.{preset === 5 ? ' (кэшбэк 3%)' : preset === 10 ? ' (кэшбэк 5%)' : ''}
                         </button>
                       ))}
                   </div>
@@ -316,6 +304,11 @@ export function ProductModal({
                   <div className="font-mono-tabular text-lg font-bold text-[#111317]">
                     {formatSom(totalBatchPrice)}
                   </div>
+                  {cashbackAmount > 0 && (
+                    <div className="text-[11px] font-mono-tabular font-semibold text-emerald-700">
+                      Кэшбэк {formatSom(cashbackAmount)}
+                    </div>
+                  )}
                 </div>
               </div>
 
@@ -357,7 +350,7 @@ export function ProductModal({
 
               <a
                 href={getWhatsAppUrl(
-                  `Здравствуйте! Интересует ${product.name} (${product.sku}): ${activeConfig?.label ?? ''}, ${activePackaging.label}${engraving ? ', с гравировкой RU/EN' : ''}, количество: ${quantity} шт. (${formatSom(totalBatchPrice)}).`
+                  `Здравствуйте! Интересует ${product.name} (${product.sku}): ${activeConfig?.label ?? ''}, ${activePackaging.label} + подарки (${GIFT_ITEMS.join(', ').toLowerCase()})${engraving ? ', с гравировкой RU/EN' : ''}, количество: ${quantity} шт. (${formatSom(totalBatchPrice)}).`
                 )}
                 target="_blank"
                 rel="noopener noreferrer"
