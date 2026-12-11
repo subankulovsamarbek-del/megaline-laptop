@@ -82,30 +82,30 @@ export function ProductModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 sm:p-6 overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 sm:p-6 overflow-y-auto"
       role="dialog"
       aria-modal="true"
       aria-labelledby="pdp-modal-title"
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-5xl rounded-2xl bg-white border border-[#E4E4DF] shadow-2xl overflow-hidden my-auto"
+        className="relative w-full max-w-5xl rounded-2xl bg-black border border-white/15 shadow-2xl overflow-hidden my-auto"
         onClick={(e) => e.stopPropagation()}
       >
         <button
           type="button"
           onClick={onClose}
           aria-label="Закрыть окно товара"
-          className="absolute top-4 right-4 z-10 w-10 h-10 rounded-lg bg-[#F7F7F5] hover:bg-[#EAEAE4] text-[#111317] flex items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-blue-700"
+          className="absolute top-4 right-4 z-10 w-10 h-10 rounded-lg bg-white/5 hover:bg-white/10 text-white flex items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-[#00FF19]"
         >
           <X className="w-5 h-5" />
         </button>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
           {/* Left Sticky Gallery Column */}
-          <div className="lg:col-span-5 bg-[#EFEFE9] p-6 sm:p-8 flex flex-col justify-between gap-6 border-b lg:border-b-0 lg:border-r border-[#E4E4DF]">
+          <div className="lg:col-span-5 bg-white/5 p-6 sm:p-8 flex flex-col justify-between gap-6 border-b lg:border-b-0 lg:border-r border-white/15">
             <div>
-              <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-[#E7E7E0]">
+              <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-white/5">
                 <ProductImage
                   src={product.image}
                   alt={product.imageAlt}
@@ -119,36 +119,36 @@ export function ProductModal({
                             )}
               </div>
 
-              <p className="mt-4 text-xs sm:text-sm text-[#4B515C] leading-relaxed">
+              <p className="mt-4 text-xs sm:text-sm text-white/75 leading-relaxed">
                 {product.description || product.shortSpec}
               </p>
             </div>
 
-            <dl className="grid grid-cols-2 gap-3.5 pt-4 border-t border-[#DFDFD8] text-xs">
+            <dl className="grid grid-cols-2 gap-3.5 pt-4 border-t border-white/15 text-xs">
               <div>
-                <dt className="text-[#575D68]">SKU / Артикул</dt>
-                <dd className="font-mono-tabular font-semibold text-[#111317] mt-0.5">
+                <dt className="text-white/60">SKU / Артикул</dt>
+                <dd className="font-mono-tabular font-semibold text-white mt-0.5">
                   {product.sku}
                 </dd>
               </div>
               {product.battery && (
               <div>
-                <dt className="text-[#575D68]">Батарея</dt>
-                <dd className="font-medium text-[#111317] mt-0.5">{product.battery}</dd>
+                <dt className="text-white/60">Батарея</dt>
+                <dd className="font-medium text-white mt-0.5">{product.battery}</dd>
               </div>
               )}
               {product.weight && (
               <div>
-                <dt className="text-[#575D68]">Масса</dt>
-                <dd className="font-mono-tabular font-medium text-[#111317] mt-0.5">
+                <dt className="text-white/60">Масса</dt>
+                <dd className="font-mono-tabular font-medium text-white mt-0.5">
                   {product.weight}
                 </dd>
               </div>
               )}
               {product.ports && (
               <div className="col-span-2">
-                <dt className="text-[#575D68]">Порты и разъёмы</dt>
-                <dd className="font-medium text-[#111317] mt-0.5">{product.ports}</dd>
+                <dt className="text-white/60">Порты и разъёмы</dt>
+                <dd className="font-medium text-white mt-0.5">{product.ports}</dd>
               </div>
               )}
             </dl>
@@ -157,28 +157,28 @@ export function ProductModal({
           {/* Right Contiguous Purchase Module */}
           <div className="lg:col-span-7 p-6 sm:p-8 flex flex-col justify-between gap-5">
             <div>
-              <div className="flex flex-wrap items-center gap-2 text-xs font-medium uppercase tracking-wider text-[#575D68]">
+              <div className="flex flex-wrap items-center gap-2 text-xs font-medium uppercase tracking-wider text-white/60">
                 <span>{product.brand}</span>
                 <span aria-hidden="true">·</span>
                 <span>{product.grade}</span>
                 <span aria-hidden="true">·</span>
-                <span className="text-emerald-700">В наличии: {product.stockQty} шт.</span>
+                <span className="text-[#00FF19]">В наличии: {product.stockQty} шт.</span>
               </div>
 
               <h2
                 id="pdp-modal-title"
-                className="font-display text-2xl sm:text-3xl font-bold text-[#111317] mt-1.5 tracking-tight"
+                className="font-display text-2xl sm:text-3xl font-bold text-white mt-1.5 tracking-tight"
               >
                 {product.name}
               </h2>
 
               <div className="mt-2.5 flex flex-wrap items-baseline gap-3">
-                <span className="font-mono-tabular text-2xl font-bold text-[#111317]">
+                <span className="font-mono-tabular text-2xl font-bold text-white">
                   {formatSom(unitPrice)}
                 </span>
-                <span className="text-xs text-[#575D68]">за 1 шт.</span>
+                <span className="text-xs text-white/60">за 1 шт.</span>
                 {cashbackRate > 0 && (
-                  <span className="font-mono-tabular text-xs font-semibold text-emerald-700">
+                  <span className="font-mono-tabular text-xs font-semibold text-[#00FF19]">
                     Кэшбэк {Math.round(cashbackRate * 100)}% · {formatSom(cashbackAmount)}
                   </span>
                 )}
@@ -186,19 +186,19 @@ export function ProductModal({
 
               {/* Packaging: every laptop comes with the same free gifts */}
               <div className="mt-5">
-                <div className="text-xs font-semibold uppercase tracking-wider text-[#575D68] mb-2">
+                <div className="text-xs font-semibold uppercase tracking-wider text-white/60 mb-2">
                   Комплектация
                 </div>
-                <div className="p-3 rounded-lg border border-blue-700 bg-blue-50/70">
-                  <div className="text-xs font-semibold text-[#111317]">{activePackaging.label}</div>
-                  <div className="text-[11px] text-[#575D68] mt-1 leading-snug">
+                <div className="p-3 rounded-lg border border-[#00FF19] bg-[#00FF19]/10">
+                  <div className="text-xs font-semibold text-white">{activePackaging.label}</div>
+                  <div className="text-[11px] text-white/60 mt-1 leading-snug">
                     {product.grade === 'Привозной' ? 'Без оригинальной коробки. ' : ''}В подарок к ноутбуку:
                   </div>
                   <div className="flex flex-wrap gap-1.5 mt-2">
                     {GIFT_ITEMS.map((gift) => (
                       <span
                         key={gift}
-                        className="px-2 py-1 rounded-md bg-white border border-blue-200 text-[11px] font-medium text-blue-900"
+                        className="px-2 py-1 rounded-md bg-black border border-[#00FF19]/40 text-[11px] font-medium text-white"
                       >
                         🎁 {gift}
                       </span>
@@ -209,7 +209,7 @@ export function ProductModal({
 
               {/* RAM / SSD Selector */}
               <div className="mt-5">
-                <div className="text-xs font-semibold uppercase tracking-wider text-[#575D68] mb-2">
+                <div className="text-xs font-semibold uppercase tracking-wider text-white/60 mb-2">
                   Память и накопитель SSD
                 </div>
                 <div className="flex flex-wrap gap-2">
@@ -220,15 +220,15 @@ export function ProductModal({
                         key={cfg.id}
                         type="button"
                         onClick={() => setSelectedConfigId(cfg.id)}
-                        className={`px-3.5 py-2 rounded-lg text-xs font-medium border transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-blue-700 ${
+                        className={`px-3.5 py-2 rounded-lg text-xs font-medium border transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#00FF19] ${
                           active
-                            ? 'border-blue-700 bg-blue-50/70 text-blue-900 font-semibold'
-                            : 'border-[#E0E0DA] bg-white text-[#111317] hover:border-[#B5B5AE]'
+                            ? 'border-[#00FF19] bg-[#00FF19]/10 text-white font-semibold'
+                            : 'border-white/15 bg-black text-white hover:border-[#00FF19]'
                         }`}
                       >
                         <span className="font-mono-tabular">{cfg.label}</span>
                         {cfg.priceDelta > 0 && (
-                          <span className="ml-1.5 text-[#575D68] font-mono-tabular">
+                          <span className="ml-1.5 text-white/60 font-mono-tabular">
                             +{formatSom(cfg.priceDelta)}
                           </span>
                         )}
@@ -240,16 +240,16 @@ export function ProductModal({
 
               {/* Optional Laser Engraving */}
               <div className="mt-4">
-                <label className="inline-flex items-center gap-2.5 cursor-pointer select-none text-xs text-[#111317]">
+                <label className="inline-flex items-center gap-2.5 cursor-pointer select-none text-xs text-white">
                   <input
                     type="checkbox"
                     checked={engraving}
                     onChange={(e) => setEngraving(e.target.checked)}
-                    className="w-4 h-4 rounded border-[#CCCCCC] text-blue-700 focus:ring-blue-700"
+                    className="w-4 h-4 rounded border-white/15 text-[#00FF19] focus:ring-[#00FF19]"
                   />
                   <span>
                     Лазерная гравировка клавиатуры RU/EN{' '}
-                    <span className="font-mono-tabular text-[#575D68]">
+                    <span className="font-mono-tabular text-white/60">
                       (+{formatSom(ENGRAVING_PRICE)})
                     </span>
                   </span>
@@ -257,18 +257,18 @@ export function ProductModal({
               </div>
 
               {/* Quantity & Wholesale Tier Selector */}
-              <div className="mt-5 pt-4 border-t border-[#EAEAE4] flex flex-wrap items-center justify-between gap-4">
+              <div className="mt-5 pt-4 border-t border-white/15 flex flex-wrap items-center justify-between gap-4">
                 <div>
-                  <div className="text-xs font-semibold uppercase tracking-wider text-[#575D68] mb-1.5">
+                  <div className="text-xs font-semibold uppercase tracking-wider text-white/60 mb-1.5">
                     Количество (кэшбэк 3% от 5 шт. · 5% от 10 шт.)
                   </div>
                   <div className="flex items-center gap-2">
-                    <div className="inline-flex items-center border border-[#DFDFD8] rounded-lg">
+                    <div className="inline-flex items-center border border-white/15 rounded-lg">
                       <button
                         type="button"
                         onClick={() => setQuantity((q) => Math.max(1, q - 1))}
                         aria-label="Уменьшить количество"
-                        className="w-9 h-9 flex items-center justify-center hover:bg-[#F3F3EE]"
+                        className="w-9 h-9 flex items-center justify-center hover:bg-white/10"
                       >
                         <Minus className="w-3.5 h-3.5" />
                       </button>
@@ -279,7 +279,7 @@ export function ProductModal({
                         type="button"
                         onClick={() => setQuantity((q) => Math.min(product.stockQty, q + 1))}
                         aria-label="Увеличить количество"
-                        className="w-9 h-9 flex items-center justify-center hover:bg-[#F3F3EE]"
+                        className="w-9 h-9 flex items-center justify-center hover:bg-white/10"
                       >
                         <Plus className="w-3.5 h-3.5" />
                       </button>
@@ -294,8 +294,8 @@ export function ProductModal({
                           onClick={() => setQuantity(preset)}
                           className={`px-3 py-2 rounded-lg border text-xs font-mono-tabular transition-colors ${
                             quantity === preset
-                              ? 'border-blue-700 bg-blue-50 text-blue-800 font-semibold'
-                              : 'border-[#E0E0DA] text-[#4B515C] hover:bg-[#F7F7F5]'
+                              ? 'border-[#00FF19] bg-[#00FF19]/10 text-white font-semibold'
+                              : 'border-white/15 text-white/75 hover:bg-white/10'
                           }`}
                         >
                           {preset} шт.{preset === 5 ? ' (кэшбэк 3%)' : preset === 10 ? ' (кэшбэк 5%)' : ''}
@@ -305,12 +305,12 @@ export function ProductModal({
                 </div>
 
                 <div className="text-right">
-                  <div className="text-[11px] text-[#575D68]">Итого по позиции</div>
-                  <div className="font-mono-tabular text-lg font-bold text-[#111317]">
+                  <div className="text-[11px] text-white/60">Итого по позиции</div>
+                  <div className="font-mono-tabular text-lg font-bold text-white">
                     {formatSom(totalBatchPrice)}
                   </div>
                   {cashbackAmount > 0 && (
-                    <div className="text-[11px] font-mono-tabular font-semibold text-emerald-700">
+                    <div className="text-[11px] font-mono-tabular font-semibold text-[#00FF19]">
                       Кэшбэк {formatSom(cashbackAmount)}
                     </div>
                   )}
@@ -318,33 +318,33 @@ export function ProductModal({
               </div>
 
               {/* Specs mini table */}
-              <dl className="mt-4 pt-3 border-t border-[#EAEAE4] space-y-1.5 text-xs">
+              <dl className="mt-4 pt-3 border-t border-white/15 space-y-1.5 text-xs">
                 {product.cpu && (
                 <div className="flex justify-between gap-4">
-                  <dt className="text-[#575D68]">Процессор</dt>
-                  <dd className="font-medium text-[#111317] text-right">{product.cpu}</dd>
+                  <dt className="text-white/60">Процессор</dt>
+                  <dd className="font-medium text-white text-right">{product.cpu}</dd>
                 </div>
                 )}
                 {product.gpu && (
                 <div className="flex justify-between gap-4">
-                  <dt className="text-[#575D68]">Графика</dt>
-                  <dd className="font-medium text-[#111317] text-right">{product.gpu}</dd>
+                  <dt className="text-white/60">Графика</dt>
+                  <dd className="font-medium text-white text-right">{product.gpu}</dd>
                 </div>
                 )}
                 {product.display && (
                 <div className="flex justify-between gap-4">
-                  <dt className="text-[#575D68]">Дисплей</dt>
-                  <dd className="font-medium text-[#111317] text-right">{product.display}</dd>
+                  <dt className="text-white/60">Дисплей</dt>
+                  <dd className="font-medium text-white text-right">{product.display}</dd>
                 </div>
                 )}
               </dl>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3 pt-4 border-t border-[#EAEAE4]">
+            <div className="flex flex-wrap items-center gap-3 pt-4 border-t border-white/15">
               <button
                 type="button"
                 onClick={handleAdd}
-                className="flex-1 min-w-[210px] py-3 px-6 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-sm font-semibold flex items-center justify-center gap-2 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+                className="flex-1 min-w-[210px] py-3 px-6 rounded-full bg-[#00FF19] hover:brightness-110 text-black text-sm font-semibold flex items-center justify-center gap-2 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00FF19]"
               >
                 {justAdded ? (
                   <>
@@ -367,7 +367,7 @@ export function ProductModal({
                 rel="noopener noreferrer"
                 aria-label={`Написать в WhatsApp по ${product.name}`}
                 title="Написать в WhatsApp"
-                className="py-3 px-4 rounded-lg border border-emerald-600/35 bg-emerald-50 hover:bg-[#25D366] text-emerald-800 hover:text-white text-sm font-semibold flex items-center gap-2 transition-colors whitespace-nowrap shrink-0"
+                className="py-3 px-4 rounded-lg border border-[#25D366]/50 bg-transparent hover:bg-[#25D366] text-[#25D366] hover:text-black text-sm font-semibold flex items-center gap-2 transition-colors whitespace-nowrap shrink-0"
               >
                 <WhatsAppIcon className="w-4 h-4" />
                 <span>WhatsApp</span>
@@ -376,10 +376,10 @@ export function ProductModal({
               <button
                 type="button"
                 onClick={() => onToggleCompare(product.id)}
-                className={`py-3 px-4 rounded-lg border text-sm font-medium flex items-center gap-2 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-blue-700 ${
+                className={`py-3 px-4 rounded-lg border text-sm font-medium flex items-center gap-2 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#00FF19] ${
                   isCompared
-                    ? 'border-blue-700 bg-blue-50 text-blue-900'
-                    : 'border-[#DEDED8] bg-white hover:bg-[#F7F7F5] text-[#111317]'
+                    ? 'border-[#00FF19] bg-[#00FF19]/10 text-white'
+                    : 'border-white/15 bg-black hover:bg-white/10 text-white'
                 }`}
               >
                 <Scale className="w-4 h-4" />

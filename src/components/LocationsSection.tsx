@@ -59,18 +59,18 @@ export function LocationsSection() {
   const mapsApiKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY as string | undefined;
 
   return (
-    <section id="locations" className="py-14 sm:py-16 border-t border-[#E4E4DF]">
+    <section id="locations" className="py-14 sm:py-16 border-t border-white/15">
       <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
           <div>
-            <p className="text-xs font-medium uppercase tracking-wider text-[#575D68]">
+            <p className="text-xs font-medium uppercase tracking-wider text-white/60">
               Магазины и самовывоз · Кыргызстан
             </p>
-            <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#111317] mt-1 tracking-tight text-balance">
+            <h2 className="font-display text-2xl sm:text-3xl font-bold text-white mt-1 tracking-tight text-balance">
               Адреса филиалов в Оше и Бишкеке
             </h2>
           </div>
-          <p className="text-xs text-[#575D68]">
+          <p className="text-xs text-white/60">
             Проверка техники на месте и самовывоз без очереди
           </p>
         </div>
@@ -82,9 +82,9 @@ export function LocationsSection() {
             return (
               <article
                 key={branch.id}
-                className="rounded-2xl border border-[#E4E4DF] bg-white overflow-hidden flex flex-col justify-between"
+                className="rounded-2xl border border-white/15 bg-black overflow-hidden flex flex-col justify-between"
               >
-                <div className="w-full h-72 sm:h-80 bg-[#EFEFE9] border-b border-[#E4E4DF]">
+                <div className="w-full h-72 sm:h-80 bg-white/5 border-b border-white/15">
                   {branch.embedUrl || mapsApiKey ? (
                     <iframe
                       title={`${branch.title} — ${branch.address}`}
@@ -97,15 +97,15 @@ export function LocationsSection() {
                     />
                   ) : (
                     <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center gap-3">
-                      <MapPin className="w-8 h-8 text-blue-700" />
-                      <div className="font-display font-semibold text-base text-[#111317]">
+                      <MapPin className="w-8 h-8 text-[#00FF19]" />
+                      <div className="font-display font-semibold text-base text-white">
                         {branch.city}, {branch.address}
                       </div>
                       <a
                         href={directionsUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="px-4 py-2 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
+                        className="px-4 py-2 rounded-full bg-[#00FF19] hover:brightness-110 text-black text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
                       >
                         <span>Открыть в Google Картах</span>
                         <ExternalLink className="w-3.5 h-3.5" />
@@ -116,13 +116,13 @@ export function LocationsSection() {
 
                 <div className="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div>
-                    <div className="text-xs font-medium uppercase tracking-wider text-[#575D68]">
+                    <div className="text-xs font-medium uppercase tracking-wider text-white/60">
                       {branch.city} · {branch.hours}
                     </div>
-                    <h3 className="font-display text-lg font-bold text-[#111317] mt-1">
+                    <h3 className="font-display text-lg font-bold text-white mt-1">
                       {branch.address}
                     </h3>
-                    <p className="text-xs text-[#575D68] mt-1">{branch.details}</p>
+                    <p className="text-xs text-white/60 mt-1">{branch.details}</p>
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2 shrink-0">
@@ -143,10 +143,10 @@ export function LocationsSection() {
                       href={directionsUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="px-3.5 py-2.5 rounded-lg border border-[#DFDFD8] bg-white hover:bg-[#F7F7F5] text-xs font-semibold text-[#111317] inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0"
+                      className="px-3.5 py-2.5 rounded-lg border border-white/15 bg-black hover:bg-white/10 text-xs font-semibold text-white inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0"
                     >
                       <span>Маршрут</span>
-                      <ExternalLink className="w-3.5 h-3.5 text-[#575D68]" />
+                      <ExternalLink className="w-3.5 h-3.5 text-white/60" />
                     </a>
                   </div>
                 </div>

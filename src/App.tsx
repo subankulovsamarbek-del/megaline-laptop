@@ -1,16 +1,14 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  ArrowLeftRight,
   ArrowRight,
   Check,
   Download,
-  Filter,
   Instagram,
   LayoutGrid,
   List,
-  Scale,
   Search,
   ShoppingBag,
-  SlidersHorizontal,
 } from 'lucide-react';
 import {
   CpuFamily,
@@ -56,7 +54,6 @@ export function App() {
   const [searchQuery, setSearchQuery] = useState('');
   const [sortBy, setSortBy] = useState<SortOption>('popular');
   const [viewMode, setViewMode] = useState<ViewMode>('grid');
-  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
   const [activeProduct, setActiveProduct] = useState<LaptopProduct | null>(null);
   const [cartOpen, setCartOpen] = useState(false);
@@ -151,15 +148,6 @@ export function App() {
     selectedScreens.length +
     (searchQuery.trim() ? 1 : 0);
 
-  const toggleSelection = <T,>(
-    value: T,
-    setter: React.Dispatch<React.SetStateAction<T[]>>
-  ) => {
-    setter((prev) =>
-      prev.includes(value) ? prev.filter((item) => item !== value) : [...prev, value]
-    );
-  };
-
   const handleResetFilters = () => {
     setSelectedBrands([]);
     setSelectedGrades([]);
@@ -237,729 +225,697 @@ export function App() {
     });
   };
 
+  const brandStats = useMemo(
+    () =>
+      brands
+        .map((brand) => {
+          const items = laptops.filter((l) => l.brand === brand);
+          return {
+            brand,
+            models: items.length,
+            units: items.reduce((sum, l) => sum + l.stockQty, 0),
+            minPrice: Math.min(...items.map((l) => l.basePrice)),
+            cpus: distinct(items, (l) => l.cpuFamily).slice(0, 3),
+          };
+        })
+        .sort((a, b) => b.units - a.units),
+    [brands, laptops]
+  );
+
+  // Scroll-driven tilt of the hero picture, as in the design.
+  const heroStageRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const onScroll = () => {
+      const stage = heroStageRef.current;
+      if (!stage) return;
+      const progress = Math.min(Math.max(window.scrollY / 600, 0), 1);
+      stage.style.transform = `rotateX(${(progress * 8).toFixed(2)}deg) scale(${(1 - progress * 0.04).toFixed(4)})`;
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  const searchRef = useRef<HTMLInputElement>(null);
+  const focusSearch = () => {
+    document.getElementById('catalog')?.scrollIntoView({ behavior: 'smooth' });
+    window.setTimeout(() => searchRef.current?.focus(), 350);
+  };
+
+  const selectBrandAndScroll = (brand: LaptopBrand | null) => {
+    setSelectedBrands(brand ? [brand] : []);
+    document.getElementById('catalog')?.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  const modelsWord = (n: number) => {
+    const mod10 = n % 10;
+    const mod100 = n % 100;
+    if (mod10 === 1 && mod100 !== 11) return 'модель';
+    if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) return 'модели';
+    return 'моделей';
+  };
+
+  const selectClass =
+    'w-full rounded-lg bg-black border border-white/20 text-white text-[15px] py-2 px-3 focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none cursor-pointer';
+  const labelClass = 'block font-mono-tabular text-[12px] tracking-[0.6px] text-white/60 mb-1.5';
+  const iconBtn =
+    'relative inline-flex items-center justify-center w-9 h-9 rounded-full bg-black text-white border border-white/15 transition-colors duration-150 hover:border-primary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary';
+
   return (
-    <div id="top" className="min-h-screen flex flex-col bg-[#E9DCC6] text-[#111317]">
+    <div id="top" className="min-h-screen flex flex-col bg-black text-white">
       {gmpQuotaExceeded && (
-        <div className="bg-amber-50 border-b border-amber-200 text-amber-900 px-4 py-2.5 text-xs md:text-sm text-center sticky top-0 z-50 shadow-sm">
-          <span>
-            Google Maps Platform quota reached. If you are the app owner, visit{' '}
-            <a
-              href="https://developers.google.com/maps/ai/ai-studio?utm_campaign=gmp_mcp_codeassist_v1_aistudio#quota_exceeded_errors"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="underline font-semibold text-amber-950 hover:text-amber-800"
-            >
-              maps developer site
-            </a>{' '}
-            for instructions to update your account.
-          </span>
+        <div className="bg-amber-500/10 border-b border-amber-500/40 text-amber-200 px-4 py-2.5 text-xs md:text-sm text-center relative z-[60]">
+          Google Maps Platform quota reached.
         </div>
       )}
-      {/* Strict 3-Zone Top Bar */}
-      <header className="sticky top-0 z-30 bg-[#E9DCC6]/95 border-b border-[#D8C6A8]">
-        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-8">
+
+      {/* Floating glass navigation bar */}
+      <header className="fixed top-4 left-0 right-0 z-40 px-4 md:px-8 pointer-events-none">
+        <nav
+          aria-label="Основная навигация"
+          className="pointer-events-auto max-w-[1360px] mx-auto glass-bar border border-white/15 rounded-full px-4 md:px-6 py-2.5 flex items-center justify-between gap-4"
+        >
           <a
             href="#top"
-            className="inline-flex items-center gap-2.5 font-display text-2xl font-bold tracking-tight text-[#111317] whitespace-nowrap shrink-0"
+            className="flex items-center gap-3 shrink-0 rounded-full pr-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
-            <span className="w-10 h-10 rounded-full overflow-hidden bg-[#050608] shrink-0 inline-flex items-center justify-center border border-[#111317]/15">
-              <img
-                src={MEGALINE_LOGO}
-                alt="Логотип Megaline"
-                className="w-full h-full object-contain"
-              />
-            </span>
-            <span>Megaline</span>
+            <img
+              src={MEGALINE_LOGO}
+              alt="Логотип Megaline"
+              className="w-9 h-9 rounded-full object-cover border border-white/15 bg-black"
+            />
+            <span className="font-display text-xl font-medium tracking-tight">MEGALINE</span>
           </a>
 
-          <nav className="hidden md:flex items-center gap-7 text-sm font-medium text-[#4B515C]">
-            <a
-              href="#catalog"
-              className="hover:text-[#111317] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
-            >
+          <div className="hidden lg:flex items-center gap-5 font-display text-sm font-semibold tracking-[0.4px]">
+            <a href="#catalog" className="text-white/80 hover:text-primary transition-colors">
               Ноутбуки
             </a>
-            <a
-              href="#compare"
-              className="hover:text-[#111317] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
-            >
+            <a href="#brands" className="text-white/80 hover:text-primary transition-colors">
+              Бренды
+            </a>
+            <a href="#gifts" className="text-white/80 hover:text-primary transition-colors">
+              Подарки
+            </a>
+            <a href="#compare" className="text-white/80 hover:text-primary transition-colors">
               Сравнение
             </a>
-            <a
-              href="#locations"
-              className="hover:text-[#111317] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
-            >
+            <a href="#locations" className="text-white/80 hover:text-primary transition-colors">
               Адреса
             </a>
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            <button type="button" onClick={focusSearch} aria-label="Поиск ноутбуков" className={iconBtn}>
+              <Search className="w-[18px] h-[18px]" />
+            </button>
+
+            <a href="#compare" aria-label="Сравнить ноутбуки" className={iconBtn}>
+              <ArrowLeftRight className="w-[18px] h-[18px]" />
+              {compareIds.length > 0 && (
+                <span className="absolute -top-1 -right-1 min-w-4 h-4 px-1 rounded-full bg-primary text-black font-mono-tabular text-[11px] flex items-center justify-center">
+                  {compareIds.length}
+                </span>
+              )}
+            </a>
+
             <a
               href={INSTAGRAM_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:text-[#111317] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
+              aria-label="Instagram Megaline"
+              className={`${iconBtn} hidden sm:inline-flex`}
             >
-              Instagram
+              <Instagram className="w-[18px] h-[18px]" />
             </a>
-          </nav>
 
-          <div className="flex items-center shrink-0">
             <button
               type="button"
               onClick={() => setCartOpen(true)}
-              className="px-4 py-2.5 rounded-lg bg-[#111317] hover:bg-[#272C35] text-white text-xs font-semibold flex items-center gap-2 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+              aria-label="Корзина"
+              className="inline-flex items-center justify-center gap-1.5 px-3.5 h-9 rounded-full bg-primary text-black font-display text-sm font-semibold transition-transform duration-150 hover:scale-[1.02] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
-              <ShoppingBag className="w-4 h-4" />
-              <span>
-                Заказ
-                {totalCartUnits > 0 && (
-                  <span className="font-mono-tabular"> · {totalCartUnits} шт.</span>
-                )}
-              </span>
+              <ShoppingBag className="w-[18px] h-[18px]" />
+              <span className="font-mono-tabular text-xs">{totalCartUnits}</span>
             </button>
+
+            <a
+              href={getWhatsAppUrl('Здравствуйте, Megaline! Помогите подобрать ноутбук.')}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Написать в WhatsApp"
+              className="hidden sm:inline-flex items-center justify-center gap-1.5 px-3.5 h-9 rounded-full border border-white/25 text-white font-display text-sm font-semibold hover:border-primary hover:text-primary transition-colors"
+            >
+              <WhatsAppIcon className="w-4 h-4" />
+              <span>WhatsApp</span>
+            </a>
           </div>
-        </div>
+        </nav>
       </header>
 
       <main className="flex-1">
-        {/* Section 1: Wholesale & Retail Collection Hero */}
-        <section className="pt-8 sm:pt-10 pb-10 border-b border-[#E4E4DF]">
-          <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">
-              <div className="lg:col-span-6 flex flex-col justify-center">
-                <p className="text-xs font-medium uppercase tracking-wider text-[#575D68]">
-                  Megaline · Опт и розница в Кыргызстане
-                </p>
-
-                <h1
-                  className="font-display font-bold text-[#111317] tracking-tight leading-[1.06] mt-2.5 text-balance"
-                  style={{ fontSize: 'clamp(2rem, 3.6vw, 3.1rem)' }}
+        {/* Hero */}
+        <section
+          id="hero"
+          className="relative min-h-screen pt-28 pb-16 px-4 md:px-8 flex flex-col justify-between overflow-hidden bg-black"
+        >
+          <div className="max-w-[1360px] w-full mx-auto flex-1 flex flex-col items-center justify-center text-center gap-8">
+            <div className="flex flex-col items-center gap-4 max-w-4xl">
+              <span className="font-mono-tabular text-[12px] tracking-[0.2em] text-primary uppercase">
+                Megaline • Опт и розница • Кыргызстан
+              </span>
+              <h1 className="font-display font-bold text-white text-balance text-[32px] leading-[36px] tracking-[-0.6px] md:text-[72px] md:leading-[76px] md:tracking-[-1.8px]">
+                Каталог новых и привозных ноутбуков
+              </h1>
+              <p className="text-lg leading-7 text-white/75 max-w-prose text-pretty">
+                HP, Dell, Lenovo, Apple и Microsoft в наличии. К каждому ноутбуку в подарок сумка,
+                коврик и мышка. От 5 шт. — кэшбэк 3%, от 10 шт. — 5%.
+              </p>
+              <div className="flex flex-wrap items-center justify-center gap-4 pt-2">
+                <a
+                  href="#catalog"
+                  className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-primary text-black font-display text-sm font-semibold tracking-[0.4px] transition-transform duration-150 hover:scale-[1.02] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 >
-                  Каталог новых и привозных ноутбуков
-                </h1>
-
-                <p className="mt-3.5 text-sm sm:text-base text-[#4B515C] leading-relaxed max-w-xl">
-                  HP EliteBook, Dell Latitude, Lenovo ThinkPad, Apple MacBook и Microsoft Surface в
-                  наличии на складе в Бишкеке. Новые и привозные ноутбуки, и к каждому в подарок сумка, коврик
-                  и мышка. От 5 шт. — кэшбэк 3%, от 10 шт. — 5%.
-                </p>
-
-                <div className="mt-6 flex flex-wrap items-center gap-3">
-                  <a
-                    href="#catalog"
-                    className="px-5 py-3 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-sm font-semibold inline-flex items-center gap-2 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
-                  >
-                    <span>Выбрать модели</span>
-                    <ArrowRight className="w-4 h-4" />
-                  </a>
-
-                  <button
-                    type="button"
-                    onClick={() => exportStockCsv(filteredLaptops)}
-                    className="px-4 py-3 rounded-lg border border-[#DCDCD5] bg-white hover:bg-[#F1F1EC] text-sm font-semibold text-[#111317] inline-flex items-center gap-2 transition-colors whitespace-nowrap shrink-0"
-                  >
-                    <Download className="w-4 h-4 text-[#575D68]" />
-                    <span>Скачать прайс (CSV)</span>
-                  </button>
-
-                  <a
-                    href={INSTAGRAM_URL}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="px-4 py-3 rounded-lg border border-[#DCDCD5] bg-white hover:bg-[#F1F1EC] text-sm font-semibold text-[#111317] inline-flex items-center gap-2 transition-colors whitespace-nowrap shrink-0"
-                  >
-                    <Instagram className="w-4 h-4 text-blue-700" />
-                    <span>@megaline_mobi</span>
-                  </a>
-                </div>
-              </div>
-
-              <div className="lg:col-span-6">
-                <div className="aspect-[16/9] lg:aspect-auto lg:h-full min-h-[240px] max-h-[380px] w-full overflow-hidden rounded-2xl bg-[#EFEFE9] border border-[#E4E4DF]">
-                  <ProductImage
-                    src={HERO_IMAGE}
-                    alt="Оптовая и розничная коллекция ноутбуков Megaline"
-                    title="Megaline Laptops Collection"
-                    className="w-full h-full object-cover"
-                  />
-                </div>
+                  <span>Смотреть каталог</span>
+                  <ArrowRight className="w-4 h-4" />
+                </a>
+                <button
+                  type="button"
+                  onClick={() => exportStockCsv(filteredLaptops)}
+                  className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-black text-white border border-white/30 font-display text-sm font-semibold tracking-[0.4px] transition-colors duration-150 hover:border-white hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                >
+                  <Download className="w-4 h-4" />
+                  <span>Скачать прайс</span>
+                </button>
               </div>
             </div>
 
-            {/* Facts strip: cashback, gifts, delivery */}
-            <div className="mt-8 pt-6 border-t border-[#D8C6A8] grid grid-cols-2 lg:grid-cols-3 gap-6">
-              <div>
-                <div className="font-mono-tabular text-xl font-bold text-[#111317]">
-                  3% / 5%
+            {/* Hero stage with tilt-on-scroll */}
+            <div className="w-full max-w-5xl hero-perspective mt-2">
+              <div
+                ref={heroStageRef}
+                className="hero-stage relative rounded-3xl border border-white/15 bg-black overflow-hidden green-edge-glow"
+              >
+                <div className="relative aspect-[16/9] w-full bg-black">
+                  <ProductImage
+                    src={HERO_IMAGE}
+                    alt="Коллекция ноутбуков Megaline"
+                    title="Megaline"
+                    className="absolute inset-0 w-full h-full object-cover"
+                  />
                 </div>
-                <div className="text-xs text-[#575D68] mt-1">
-                  Кэшбэк при заказе от 5 и от 10 шт.
-                </div>
-              </div>
-              <div>
-                <div className="font-mono-tabular text-xl font-bold text-[#111317]">
-                  3 подарка
-                </div>
-                <div className="text-xs text-[#575D68] mt-1">
-                  Сумка · коврик · мышка
-                </div>
-              </div>
-              <div>
-                <div className="font-mono-tabular text-xl font-bold text-[#111317]">
-                  0 сом
-                </div>
-                <div className="text-xs text-[#575D68] mt-1">
-                  Бесплатная доставка по КР от 50 000 сом
+
+                <div className="flex flex-wrap items-center justify-between gap-4 px-6 py-3 border-t border-white/10 bg-black text-left">
+                  <div className="flex items-center gap-6">
+                    <div>
+                      <span className="block font-mono-tabular text-[12px] text-white/60">КЭШБЭК</span>
+                      <span className="font-mono-tabular text-sm font-bold text-white">
+                        3% от 5 шт. • 5% от 10 шт.
+                      </span>
+                    </div>
+                    <div className="hidden sm:block">
+                      <span className="block font-mono-tabular text-[12px] text-white/60">В ПОДАРОК</span>
+                      <span className="font-mono-tabular text-sm font-bold text-white">
+                        Сумка • коврик • мышка
+                      </span>
+                    </div>
+                    <div className="hidden md:block">
+                      <span className="block font-mono-tabular text-[12px] text-white/60">ДОСТАВКА ПО КР</span>
+                      <span className="font-mono-tabular text-sm font-bold text-primary">
+                        0 СОМ ОТ 50 000
+                      </span>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className="px-3 py-1 rounded-full bg-primary text-black font-mono-tabular text-[12px]">
+                      {laptops.length} {modelsWord(laptops.length)}
+                    </span>
+                    <span className="px-3 py-1 rounded-full border border-white/20 text-white font-mono-tabular text-[12px]">
+                      {totalWarehouseStock} шт. на складе
+                    </span>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
         </section>
 
-        {/* Section 2: Collection Workspace (Sidebar Filters + Grid/Table Catalog) */}
-        <section id="catalog" className="py-10 sm:py-12">
-          <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
-            {/* Quick Brand Bar + Controls */}
-            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-6 border-b border-[#E4E4DF]">
-              <div className="flex flex-wrap items-center gap-1.5 p-1 rounded-lg bg-[#EAEAE4] w-fit max-w-full overflow-x-auto">
+        {/* Brands showcase (built from what is in stock) */}
+        <section id="brands" aria-label="Бренды ноутбуков" className="py-16 px-4 md:px-8 border-t border-white/10 bg-black">
+          <div className="max-w-[1360px] mx-auto">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+              <div>
+                <span className="font-mono-tabular text-[12px] tracking-[0.2em] text-primary uppercase">
+                  Под каждую задачу
+                </span>
+                <h2 className="font-display font-semibold text-[26px] leading-8 md:text-4xl md:leading-[42px] tracking-[-0.6px] text-white mt-2">
+                  Бренды в наличии
+                </h2>
+              </div>
+              <p className="text-[15px] leading-6 text-white/70 max-w-md">
+                В нашем каталоге — только ноутбуки: проверенные, протестированные и готовые к работе.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
+              {brandStats.map((b) => (
                 <button
+                  key={b.brand}
                   type="button"
-                  onClick={() => setSelectedBrands([])}
-                  className={`px-3.5 py-2 rounded-md text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
-                    selectedBrands.length === 0
-                      ? 'bg-white text-[#111317] font-semibold shadow-xs'
-                      : 'text-[#4B515C] hover:text-[#111317]'
-                  }`}
+                  onClick={() => selectBrandAndScroll(b.brand)}
+                  className="text-left h-full rounded-2xl bg-black border border-white/15 p-6 flex flex-col justify-between gap-3 transition-colors duration-150 hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 >
-                  Все бренды
+                  <div>
+                    <span className="font-mono-tabular text-[12px] text-primary uppercase">
+                      {b.models} {modelsWord(b.models)} • {b.units} шт.
+                    </span>
+                    <h3 className="font-display text-xl font-medium text-white mt-1">{b.brand}</h3>
+                    <p className="text-[15px] leading-6 text-white/75 mt-2 text-balance">
+                      {b.cpus.join(' · ')}
+                      {Number.isFinite(b.minPrice) ? ` · от ${formatSom(b.minPrice)}` : ''}
+                    </p>
+                  </div>
+                  <span className="font-mono-tabular text-[12px] text-white/60 flex items-center gap-1">
+                    Выбрать {b.brand} <ArrowRight className="w-4 h-4" />
+                  </span>
                 </button>
-                {brands.map((brand) => {
-                  const active = selectedBrands.length === 1 && selectedBrands[0] === brand;
-                  return (
-                    <button
-                      key={brand}
-                      type="button"
-                      onClick={() => setSelectedBrands(active ? [] : [brand])}
-                      className={`px-3.5 py-2 rounded-md text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
-                        active
-                          ? 'bg-white text-[#111317] font-semibold shadow-xs'
-                          : 'text-[#4B515C] hover:text-[#111317]'
-                      }`}
-                    >
-                      {brand}
-                    </button>
-                  );
-                })}
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Catalog */}
+        <section id="catalog" className="py-16 px-4 md:px-8 border-t border-white/10 bg-black scroll-mt-20">
+          <div className="max-w-[1360px] mx-auto">
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8">
+              <div>
+                <span className="font-mono-tabular text-[12px] tracking-[0.2em] text-primary uppercase">
+                  В наличии сейчас
+                </span>
+                <h2 className="font-display font-bold text-[30px] leading-[34px] md:text-[56px] md:leading-[62px] tracking-[-1.2px] text-white mt-2">
+                  Соберите свой заказ
+                </h2>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2.5">
-                <button
-                  type="button"
-                  onClick={() => setMobileFiltersOpen((v) => !v)}
-                  className="lg:hidden px-3 py-2 rounded-lg border border-[#DFDFD8] bg-white text-xs font-semibold text-[#111317] inline-flex items-center gap-1.5"
-                >
-                  <Filter className="w-3.5 h-3.5" />
-                  <span>Фильтры{activeFilterCount > 0 ? ` (${activeFilterCount})` : ''}</span>
-                </button>
+              <div className="w-full lg:w-96 relative">
+                <Search className="w-5 h-5 text-white/50 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  ref={searchRef}
+                  type="search"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Поиск: модель, Core i5, MacBook, 16/512..."
+                  aria-label="Поиск ноутбуков"
+                  className="w-full pl-11 pr-4 py-3 rounded-full bg-black border border-white/20 text-white placeholder:text-white/40 text-[15px] focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
+                />
+              </div>
+            </div>
 
-                <div className="relative flex-1 sm:flex-initial">
-                  <Search className="w-4 h-4 text-[#575D68] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                  <input
-                    type="search"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Модель, SKU или CPU..."
-                    aria-label="Поиск в коллекции"
-                    className="w-full sm:w-56 pl-9 pr-3 py-2 rounded-lg bg-white border border-[#DFDFD8] text-xs text-[#111317] placeholder:text-[#787E88] focus:border-blue-700 focus:outline-none"
-                  />
-                </div>
+            {/* Brand chips */}
+            <div className="flex flex-wrap items-center gap-2.5 mb-6">
+              {[null, ...brands].map((brand) => {
+                const active = brand === null ? selectedBrands.length === 0 : selectedBrands.length === 1 && selectedBrands[0] === brand;
+                return (
+                  <button
+                    key={brand ?? 'all'}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setSelectedBrands(brand === null || active ? [] : [brand])}
+                    className={`inline-flex items-center px-4 py-2 rounded-full font-display text-sm font-semibold tracking-[0.4px] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                      active
+                        ? 'bg-primary text-black border border-primary'
+                        : 'bg-black text-white border border-white/20 hover:border-primary'
+                    }`}
+                  >
+                    {brand ?? 'Все ноутбуки'}
+                  </button>
+                );
+              })}
+            </div>
 
-                <div className="relative flex items-center">
-                  <SlidersHorizontal className="w-3.5 h-3.5 text-[#575D68] absolute left-3 pointer-events-none" />
+            {/* Spec filter bar */}
+            <div className="rounded-2xl border border-white/15 bg-black p-4 md:p-6 mb-8">
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 items-end">
+                <div>
+                  <label htmlFor="filter-grade" className={labelClass}>Состояние</label>
                   <select
+                    id="filter-grade"
+                    value={selectedGrades[0] ?? ''}
+                    onChange={(e) => setSelectedGrades(e.target.value ? [e.target.value as LaptopGrade] : [])}
+                    className={selectClass}
+                  >
+                    <option value="">Любое</option>
+                    {GRADES.map((g) => (
+                      <option key={g} value={g}>{g}</option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label htmlFor="filter-cpu" className={labelClass}>Процессор</label>
+                  <select
+                    id="filter-cpu"
+                    value={selectedCpus[0] ?? ''}
+                    onChange={(e) => setSelectedCpus(e.target.value ? [e.target.value as CpuFamily] : [])}
+                    className={selectClass}
+                  >
+                    <option value="">Все CPU</option>
+                    {cpuFamilies.map((c) => (
+                      <option key={c} value={c}>{c}</option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label htmlFor="filter-screen" className={labelClass}>Диагональ</label>
+                  <select
+                    id="filter-screen"
+                    value={selectedScreens[0] ?? ''}
+                    onChange={(e) => setSelectedScreens(e.target.value ? [e.target.value as ScreenSizeGroup] : [])}
+                    className={selectClass}
+                  >
+                    <option value="">Все экраны</option>
+                    {screenSizes.map((s) => (
+                      <option key={s} value={s}>{s}</option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label htmlFor="filter-sort" className={labelClass}>Сортировка</label>
+                  <select
+                    id="filter-sort"
                     value={sortBy}
                     onChange={(e) => setSortBy(e.target.value as SortOption)}
-                    aria-label="Сортировка"
-                    className="pl-8 pr-7 py-2 rounded-lg bg-white border border-[#DFDFD8] text-xs font-medium text-[#111317] focus:border-blue-700 focus:outline-none cursor-pointer"
+                    className={selectClass}
                   >
                     <option value="popular">По популярности</option>
                     <option value="price-asc">Сначала дешевле</option>
                     <option value="price-desc">Сначала дороже</option>
+                    <option value="stock-desc">Больше в наличии</option>
                   </select>
                 </div>
-
-                <div className="inline-flex rounded-lg border border-[#DFDFD8] bg-white p-0.5">
-                  <button
-                    type="button"
-                    onClick={() => setViewMode('grid')}
-                    aria-label="Вид сеткой"
-                    className={`px-2.5 py-1.5 rounded-md text-xs font-medium inline-flex items-center gap-1.5 transition-colors ${
-                      viewMode === 'grid'
-                        ? 'bg-[#111317] text-white'
-                        : 'text-[#575D68] hover:text-[#111317]'
-                    }`}
-                  >
-                    <LayoutGrid className="w-3.5 h-3.5" />
-                    <span className="hidden sm:inline">Сетка</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setViewMode('table')}
-                    aria-label="Вид прайс-листом"
-                    className={`px-2.5 py-1.5 rounded-md text-xs font-medium inline-flex items-center gap-1.5 transition-colors ${
-                      viewMode === 'table'
-                        ? 'bg-[#111317] text-white'
-                        : 'text-[#575D68] hover:text-[#111317]'
-                    }`}
-                  >
-                    <List className="w-3.5 h-3.5" />
-                    <span className="hidden sm:inline">Прайс-лист</span>
-                  </button>
+                <div>
+                  <span className={labelClass}>Вид</span>
+                  <div className="grid grid-cols-2 gap-1 rounded-full border border-white/20 p-0.5">
+                    <button
+                      type="button"
+                      onClick={() => setViewMode('grid')}
+                      aria-pressed={viewMode === 'grid'}
+                      className={`py-1.5 rounded-full text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors ${
+                        viewMode === 'grid' ? 'bg-primary text-black' : 'text-white/70 hover:text-white'
+                      }`}
+                    >
+                      <LayoutGrid className="w-3.5 h-3.5" />
+                      Сетка
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setViewMode('table')}
+                      aria-pressed={viewMode === 'table'}
+                      className={`py-1.5 rounded-full text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors ${
+                        viewMode === 'table' ? 'bg-primary text-black' : 'text-white/70 hover:text-white'
+                      }`}
+                    >
+                      <List className="w-3.5 h-3.5" />
+                      Прайс
+                    </button>
+                  </div>
                 </div>
               </div>
-            </div>
 
-            <div className="mt-7 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-              {/* Left Sidebar Filter Panel */}
-              <aside
-                className={`lg:col-span-3 space-y-6 rounded-xl border border-[#E4E4DF] bg-white p-5 ${
-                  mobileFiltersOpen ? 'block' : 'hidden lg:block'
-                }`}
-              >
-                <div className="flex items-center justify-between pb-3 border-b border-[#EAEAE4]">
-                  <span className="font-display text-sm font-bold uppercase tracking-wider text-[#111317]">
-                    Подбор по параметрам
-                  </span>
-                  {activeFilterCount > 0 && (
-                    <button
-                      type="button"
-                      onClick={handleResetFilters}
-                      className="text-xs font-semibold text-blue-700 hover:underline"
-                    >
-                      Сбросить
-                    </button>
-                  )}
-                </div>
-
-                {/* Brand Checkboxes */}
-                <div>
-                  <div className="text-xs font-semibold uppercase tracking-wider text-[#575D68] mb-2.5">
-                    Бренд
-                  </div>
-                  <div className="space-y-2">
-                    {brands.map((brand) => {
-                      const count = laptops.filter((l) => l.brand === brand).length;
-                      return (
-                        <label
-                          key={brand}
-                          className="flex items-center justify-between text-xs text-[#111317] cursor-pointer select-none"
-                        >
-                          <span className="flex items-center gap-2.5">
-                            <input
-                              type="checkbox"
-                              checked={selectedBrands.includes(brand)}
-                              onChange={() => toggleSelection(brand, setSelectedBrands)}
-                              className="w-4 h-4 rounded border-[#CCCCCC] text-blue-700 focus:ring-blue-700"
-                            />
-                            <span>{brand}</span>
-                          </span>
-                          <span className="font-mono-tabular text-[#575D68]">{count}</span>
-                        </label>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                {/* Grade Checkboxes */}
-                <div className="pt-4 border-t border-[#F0F0EA]">
-                  <div className="text-xs font-semibold uppercase tracking-wider text-[#575D68] mb-2.5">
-                    Состояние
-                  </div>
-                  <div className="space-y-2">
-                    {GRADES.map((grade) => {
-                      const count = laptops.filter((l) => l.grade === grade).length;
-                      return (
-                        <label
-                          key={grade}
-                          className="flex items-center justify-between text-xs text-[#111317] cursor-pointer select-none"
-                        >
-                          <span className="flex items-center gap-2.5">
-                            <input
-                              type="checkbox"
-                              checked={selectedGrades.includes(grade)}
-                              onChange={() => toggleSelection(grade, setSelectedGrades)}
-                              className="w-4 h-4 rounded border-[#CCCCCC] text-blue-700 focus:ring-blue-700"
-                            />
-                            <span>{grade}</span>
-                          </span>
-                          <span className="font-mono-tabular text-[#575D68]">{count}</span>
-                        </label>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                {/* CPU Family Checkboxes */}
-                <div className="pt-4 border-t border-[#F0F0EA]">
-                  <div className="text-xs font-semibold uppercase tracking-wider text-[#575D68] mb-2.5">
-                    Процессор
-                  </div>
-                  <div className="space-y-2">
-                    {cpuFamilies.map((cpu) => {
-                      const count = laptops.filter((l) => l.cpuFamily === cpu).length;
-                      return (
-                        <label
-                          key={cpu}
-                          className="flex items-center justify-between text-xs text-[#111317] cursor-pointer select-none"
-                        >
-                          <span className="flex items-center gap-2.5">
-                            <input
-                              type="checkbox"
-                              checked={selectedCpus.includes(cpu)}
-                              onChange={() => toggleSelection(cpu, setSelectedCpus)}
-                              className="w-4 h-4 rounded border-[#CCCCCC] text-blue-700 focus:ring-blue-700"
-                            />
-                            <span>{cpu}</span>
-                          </span>
-                          <span className="font-mono-tabular text-[#575D68]">{count}</span>
-                        </label>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                {/* Screen Size Checkboxes */}
-                <div className="pt-4 border-t border-[#F0F0EA]">
-                  <div className="text-xs font-semibold uppercase tracking-wider text-[#575D68] mb-2.5">
-                    Диагональ экрана
-                  </div>
-                  <div className="space-y-2">
-                    {screenSizes.map((sz) => {
-                      const count = laptops.filter((l) => l.screenSize === sz).length;
-                      return (
-                        <label
-                          key={sz}
-                          className="flex items-center justify-between text-xs text-[#111317] cursor-pointer select-none"
-                        >
-                          <span className="flex items-center gap-2.5">
-                            <input
-                              type="checkbox"
-                              checked={selectedScreens.includes(sz)}
-                              onChange={() => toggleSelection(sz, setSelectedScreens)}
-                              className="w-4 h-4 rounded border-[#CCCCCC] text-blue-700 focus:ring-blue-700"
-                            />
-                            <span className="font-mono-tabular">{sz}</span>
-                          </span>
-                          <span className="font-mono-tabular text-[#575D68]">{count}</span>
-                        </label>
-                      );
-                    })}
-                  </div>
-                </div>
-              </aside>
-
-              {/* Right Collection Area */}
-              <div className="lg:col-span-9">
-                <div className="flex items-center justify-between mb-4 text-xs text-[#575D68]">
-                  <span className="font-mono-tabular">
-                    Найдено позиций: {filteredLaptops.length} из {laptops.length}
-                  </span>
-                  <span>Цена за ноутбук, в подарок сумка, коврик и мышка (сом)</span>
-                </div>
-
-                {filteredLaptops.length === 0 ? (
-                  <div className="rounded-xl border border-[#E4E4DF] bg-white py-16 px-6 text-center space-y-3">
-                    <div className="font-display text-lg font-semibold text-[#111317]">
-                      Нет моделей по выбранным параметрам
-                    </div>
-                    <p className="text-sm text-[#575D68]">
-                      Снимите часть фильтров или очистите поисковый запрос.
-                    </p>
-                    <button
-                      type="button"
-                      onClick={handleResetFilters}
-                      className="mt-2 px-5 py-2.5 rounded-lg bg-[#111317] text-white text-xs font-semibold hover:bg-[#272B33] transition-colors"
-                    >
-                      Сбросить фильтры
-                    </button>
-                  </div>
-                ) : viewMode === 'grid' ? (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
-                    {filteredLaptops.map((laptop) => {
-                      const isAdded1 = justAddedKey === `${laptop.id}:1`;
-                      const isAdded5 = justAddedKey === `${laptop.id}:5`;
-                      const isCompared = compareIds.includes(laptop.id);
-
-                      return (
-                        <article
-                          key={laptop.id}
-                          className="group rounded-xl border border-[#E4E4DF] bg-white overflow-hidden flex flex-col transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg"
-                        >
-                          <button
-                            type="button"
-                            onClick={() => setActiveProduct(laptop)}
-                            className="relative block w-full aspect-[4/3] bg-[#EFEFE9] overflow-hidden text-left focus-visible:outline-2 focus-visible:outline-blue-700"
-                          >
-                            <ProductImage
-                              src={laptop.image}
-                              alt={laptop.imageAlt}
-                              title={laptop.name}
-                              className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
-                            />
-                            {laptop.sampleImage && (
-                              <span className="absolute bottom-2 left-2 rounded bg-black/55 px-1.5 py-0.5 text-[10px] font-medium text-white">
-                                Фото для примера
-                              </span>
-                            )}
-                          </button>
-
-                          <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between gap-4">
-                            <div>
-                              <div className="flex items-center justify-between gap-2">
-                                <div className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wider text-[#575D68]">
-                                  <span>{laptop.brand}</span>
-                                  <span aria-hidden="true">·</span>
-                                  <span>{laptop.grade}</span>
-                                </div>
-
-                                <button
-                                  type="button"
-                                  onClick={() => handleToggleCompare(laptop.id)}
-                                  aria-label={`Сравнить ${laptop.name}`}
-                                  title={isCompared ? 'Убрать из сравнения' : 'Сравнить'}
-                                  className={`p-1 rounded transition-colors shrink-0 ${
-                                    isCompared
-                                      ? 'text-blue-700 bg-blue-50'
-                                      : 'text-[#6A707B] hover:text-[#111317] hover:bg-[#F3F3EE]'
-                                  }`}
-                                >
-                                  <Scale className="w-3.5 h-3.5" />
-                                </button>
-                              </div>
-
-                              <h3 className="mt-1.5">
-                                <button
-                                  type="button"
-                                  onClick={() => setActiveProduct(laptop)}
-                                  className="font-display text-base sm:text-lg font-semibold text-[#111317] hover:text-blue-700 text-left transition-colors"
-                                >
-                                  {laptop.name}
-                                </button>
-                              </h3>
-
-                              <p className="text-xs text-[#575D68] mt-1 leading-relaxed">
-                                {laptop.shortSpec}
-                              </p>
-                              <p className="text-xs font-semibold text-emerald-700 mt-1.5">
-                                В наличии: {laptop.stockQty} шт.
-                              </p>
-                            </div>
-
-                            <div className="pt-3 border-t border-[#F0F0EA] space-y-3">
-                              <div className="flex items-baseline justify-between gap-2">
-                                <span className="font-mono-tabular text-lg font-bold text-[#111317]">
-                                  {formatSom(laptop.basePrice)}
-                                </span>
-                                <span className="text-[11px] font-mono-tabular text-[#575D68]">
-                                  {laptop.configs[0]?.label}
-                                </span>
-                              </div>
-
-                              <div className="flex items-center gap-1.5">
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    handleAddToCart(laptop, laptop.configs[0]?.id, 'gift-kit', false, 1)
-                                  }
-                                  className={`flex-1 py-2 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap shrink-0 ${
-                                    isAdded1
-                                      ? 'bg-emerald-700 text-white'
-                                      : 'bg-blue-700 hover:bg-blue-800 text-white'
-                                  }`}
-                                >
-                                  {isAdded1 ? (
-                                    <>
-                                      <Check className="w-3.5 h-3.5" />
-                                      <span>+1 в заказе</span>
-                                    </>
-                                  ) : (
-                                    <>
-                                      <ShoppingBag className="w-3.5 h-3.5" />
-                                      <span>В заказ</span>
-                                    </>
-                                  )}
-                                </button>
-
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    handleAddToCart(laptop, laptop.configs[0]?.id, 'gift-kit', false, 5)
-                                  }
-                                  title="Добавить партию 5 шт. (кэшбэк 3%)"
-                                  className={`py-2 px-2.5 rounded-lg border text-xs font-mono-tabular font-semibold transition-colors whitespace-nowrap shrink-0 ${
-                                    isAdded5
-                                      ? 'border-emerald-700 bg-emerald-700 text-white'
-                                      : 'border-[#DFDFD8] bg-white hover:bg-[#F7F7F5] text-[#111317]'
-                                  }`}
-                                >
-                                  {isAdded5 ? '+5✓' : '+5'}
-                                </button>
-
-                                <button
-                                  type="button"
-                                  onClick={() => setActiveProduct(laptop)}
-                                  className="py-2 px-2.5 rounded-lg border border-[#DFDFD8] bg-white hover:bg-[#F7F7F5] text-xs font-semibold text-[#111317] transition-colors whitespace-nowrap shrink-0"
-                                >
-                                  Опции
-                                </button>
-
-                                <a
-                                  href={getWhatsAppUrl(
-                                    `Здравствуйте! Интересует ноутбук ${laptop.name} (${laptop.sku}, от ${formatSom(laptop.basePrice)}) в Megaline.`
-                                  )}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  aria-label={`Написать в WhatsApp по ${laptop.name}`}
-                                  title={`Написать в WhatsApp (${WHATSAPP_DISPLAY})`}
-                                  className="w-9 h-8 rounded-lg border border-emerald-600/35 bg-emerald-50 hover:bg-[#25D366] text-emerald-700 hover:text-white flex items-center justify-center transition-colors shrink-0"
-                                >
-                                  <WhatsAppIcon className="w-4 h-4" />
-                                </a>
-                              </div>
-                            </div>
-                          </div>
-                        </article>
-                      );
-                    })}
-                  </div>
-                ) : (
-                  /* B2B Wholesale Stock Price-List Table View */
-                  <div className="overflow-x-auto rounded-xl border border-[#E4E4DF] bg-white">
-                    <table className="w-full min-w-[680px] text-left border-collapse">
-                      <thead>
-                        <tr className="border-b border-[#EAEAE4] bg-[#FBFBF9] text-[11px] font-semibold uppercase tracking-wider text-[#575D68]">
-                          <th className="py-3.5 px-4">SKU</th>
-                          <th className="py-3.5 px-4">Модель и характеристики</th>
-                          <th className="py-3.5 px-4">Состояние</th>
-                          <th className="py-3.5 px-4">Наличие</th>
-                          <th className="py-3.5 px-4">Цена</th>
-                          <th className="py-3.5 px-4 text-right">Быстрый заказ</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-[#EFEFE9] text-xs">
-                        {filteredLaptops.map((laptop) => {
-                          const isAdded1 = justAddedKey === `${laptop.id}:1`;
-                          const isAdded5 = justAddedKey === `${laptop.id}:5`;
-
-                          return (
-                            <tr key={laptop.id} className="hover:bg-[#FAF9F6] transition-colors">
-                              <td className="py-3.5 px-4 font-mono-tabular text-[#575D68]">
-                                {laptop.sku}
-                              </td>
-                              <td className="py-3.5 px-4">
-                                <button
-                                  type="button"
-                                  onClick={() => setActiveProduct(laptop)}
-                                  className="font-display font-semibold text-sm text-[#111317] hover:text-blue-700 text-left"
-                                >
-                                  {laptop.name}
-                                </button>
-                                <div className="text-[11px] text-[#575D68] mt-0.5">
-                                  {[laptop.shortSpec, laptop.configs[0]?.label].filter(Boolean).join(' · ')}
-                                </div>
-                              </td>
-                              <td className="py-3.5 px-4 font-medium text-[#111317]">
-                                {laptop.grade}
-                              </td>
-                              <td className="py-3.5 px-4 font-mono-tabular font-semibold text-emerald-700 whitespace-nowrap">
-                                {laptop.stockQty} шт.
-                              </td>
-                              <td className="py-3.5 px-4 font-mono-tabular font-bold text-sm text-[#111317] whitespace-nowrap">
-                                {formatSom(laptop.basePrice)}
-                              </td>
-                              <td className="py-3.5 px-4 text-right">
-                                <div className="inline-flex items-center gap-1.5">
-                                  <button
-                                    type="button"
-                                    onClick={() =>
-                                      handleAddToCart(laptop, laptop.configs[0]?.id, 'gift-kit', false, 1)
-                                    }
-                                    className={`px-2.5 py-1.5 rounded-md text-xs font-semibold transition-colors ${
-                                      isAdded1
-                                        ? 'bg-emerald-700 text-white'
-                                        : 'bg-blue-700 hover:bg-blue-800 text-white'
-                                    }`}
-                                  >
-                                    {isAdded1 ? '+1✓' : '+1'}
-                                  </button>
-                                  <button
-                                    type="button"
-                                    onClick={() =>
-                                      handleAddToCart(laptop, laptop.configs[0]?.id, 'gift-kit', false, 5)
-                                    }
-                                    className={`px-2.5 py-1.5 rounded-md border text-xs font-mono-tabular font-semibold transition-colors ${
-                                      isAdded5
-                                        ? 'border-emerald-700 bg-emerald-700 text-white'
-                                        : 'border-[#DFDFD8] hover:bg-[#F3F3EE] text-[#111317]'
-                                    }`}
-                                  >
-                                    {isAdded5 ? '+5✓' : '+5'}
-                                  </button>
-                                  <button
-                                    type="button"
-                                    onClick={() => setActiveProduct(laptop)}
-                                    className="px-2.5 py-1.5 rounded-md border border-[#DFDFD8] hover:bg-[#F3F3EE] text-xs font-medium text-[#111317]"
-                                  >
-                                    Опции
-                                  </button>
-                                  <a
-                                    href={getWhatsAppUrl(
-                                      `Здравствуйте! Интересует ноутбук ${laptop.name} (${laptop.sku}, от ${formatSom(laptop.basePrice)}) в Megaline.`
-                                    )}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    aria-label={`Написать в WhatsApp по ${laptop.name}`}
-                                    title={`Написать в WhatsApp (${WHATSAPP_DISPLAY})`}
-                                    className="w-8 h-7 rounded-md border border-emerald-600/35 bg-emerald-50 hover:bg-[#25D366] text-emerald-700 hover:text-white inline-flex items-center justify-center transition-colors"
-                                  >
-                                    <WhatsAppIcon className="w-3.5 h-3.5" />
-                                  </a>
-                                </div>
-                              </td>
-                            </tr>
-                          );
-                        })}
-                      </tbody>
-                    </table>
-                  </div>
+              <div className="flex flex-wrap items-center justify-between gap-4 mt-4 pt-4 border-t border-white/10">
+                <p className="font-mono-tabular text-[12px] text-white/70">
+                  Показано: {filteredLaptops.length} из {laptops.length} · цена за ноутбук, сумка, коврик и мышка в подарок
+                </p>
+                {activeFilterCount > 0 && (
+                  <button
+                    type="button"
+                    onClick={handleResetFilters}
+                    className="font-mono-tabular text-[12px] text-primary hover:underline"
+                  >
+                    Сбросить фильтры
+                  </button>
                 )}
               </div>
             </div>
+
+            {filteredLaptops.length === 0 ? (
+              <div className="rounded-2xl border border-white/15 p-12 text-center flex flex-col items-center gap-4">
+                <h3 className="font-display text-2xl font-semibold text-white">Подходящих моделей не найдено</h3>
+                <p className="text-[15px] text-white/70 max-w-md">
+                  Попробуйте смягчить фильтры по процессору, диагонали или бренду.
+                </p>
+                <button
+                  type="button"
+                  onClick={handleResetFilters}
+                  className="px-6 py-2.5 rounded-full bg-primary text-black font-display text-sm font-semibold"
+                >
+                  Сбросить фильтры
+                </button>
+              </div>
+            ) : viewMode === 'grid' ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
+                {filteredLaptops.map((laptop) => {
+                  const isAdded1 = justAddedKey === `${laptop.id}:1`;
+                  const isAdded5 = justAddedKey === `${laptop.id}:5`;
+                  const isCompared = compareIds.includes(laptop.id);
+
+                  return (
+                    <article
+                      key={laptop.id}
+                      className="h-full rounded-2xl bg-black border border-white/15 p-6 flex flex-col justify-between gap-4 transition-colors duration-150 hover:border-primary"
+                    >
+                      <div className="flex flex-col gap-4">
+                        <header className="flex items-start justify-between gap-3">
+                          <div>
+                            <span className="font-mono-tabular text-[12px] text-primary uppercase tracking-wider">
+                              {laptop.brand} • {laptop.grade}
+                            </span>
+                            <h3 className="mt-1">
+                              <button
+                                type="button"
+                                onClick={() => setActiveProduct(laptop)}
+                                className="font-display text-xl font-medium text-white text-left hover:text-primary transition-colors"
+                              >
+                                {laptop.name}
+                              </button>
+                            </h3>
+                          </div>
+                          <div className="flex items-center gap-1.5 shrink-0">
+                            <a
+                              href={getWhatsAppUrl(
+                                `Здравствуйте! Интересует ноутбук ${laptop.name} (${laptop.sku}, ${formatSom(laptop.basePrice)}) в Megaline.`
+                              )}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              aria-label={`Написать в WhatsApp по ${laptop.name}`}
+                              title={`Написать в WhatsApp (${WHATSAPP_DISPLAY})`}
+                              className="inline-flex items-center justify-center w-8 h-8 rounded-full border border-white/15 text-white/70 hover:border-[#25D366] hover:text-[#25D366] transition-colors"
+                            >
+                              <WhatsAppIcon className="w-4 h-4" />
+                            </a>
+                            <button
+                              type="button"
+                              onClick={() => handleToggleCompare(laptop.id)}
+                              aria-label={`Сравнить: ${laptop.name}`}
+                              title={isCompared ? 'Убрать из сравнения' : 'Сравнить'}
+                              className={`inline-flex items-center justify-center w-8 h-8 rounded-full border transition-colors duration-150 ${
+                                isCompared
+                                  ? 'border-primary bg-primary text-black'
+                                  : 'border-white/15 text-white/70 hover:border-primary hover:text-primary'
+                              }`}
+                            >
+                              <ArrowLeftRight className="w-4 h-4" />
+                            </button>
+                          </div>
+                        </header>
+
+                        <button
+                          type="button"
+                          onClick={() => setActiveProduct(laptop)}
+                          className="group relative w-full aspect-[4/3] rounded-xl bg-black border border-white/10 overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                        >
+                          <ProductImage
+                            src={laptop.image}
+                            alt={laptop.imageAlt}
+                            title={laptop.name}
+                            className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                          />
+                          {laptop.sampleImage && (
+                            <span className="absolute bottom-2 left-2 rounded-full bg-black/70 border border-white/15 px-2 py-0.5 font-mono-tabular text-[10px] text-white/80">
+                              Фото для примера
+                            </span>
+                          )}
+                        </button>
+
+                        <div className="space-y-1.5">
+                          <p className="font-mono-tabular text-[12px] text-white/80">{laptop.shortSpec}</p>
+                          <p className="font-mono-tabular text-[12px] text-primary">
+                            В НАЛИЧИИ: {laptop.stockQty} ШТ.
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="flex flex-col gap-4 pt-3 border-t border-white/10">
+                        <div className="flex items-baseline justify-between gap-2">
+                          <span className="font-mono-tabular text-2xl font-bold text-white">
+                            {formatSom(laptop.basePrice)}
+                          </span>
+                          <span className="font-mono-tabular text-[12px] text-white/60 text-right">
+                            {laptop.configs[0]?.label}
+                          </span>
+                        </div>
+
+                        <footer className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => handleAddToCart(laptop, laptop.configs[0]?.id, 'gift-kit', false, 1)}
+                            className={`flex-1 px-4 py-2.5 rounded-full font-display text-sm font-semibold inline-flex items-center justify-center gap-1.5 transition-transform duration-150 hover:scale-[1.02] ${
+                              isAdded1 ? 'bg-white text-black' : 'bg-primary text-black'
+                            }`}
+                          >
+                            {isAdded1 ? (
+                              <>
+                                <Check className="w-4 h-4" />
+                                +1 в заказе
+                              </>
+                            ) : (
+                              'В заказ'
+                            )}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleAddToCart(laptop, laptop.configs[0]?.id, 'gift-kit', false, 5)}
+                            title="Добавить 5 шт. (кэшбэк 3%)"
+                            className={`px-3.5 py-2.5 rounded-full border font-mono-tabular text-sm font-bold transition-colors ${
+                              isAdded5
+                                ? 'border-primary bg-primary text-black'
+                                : 'border-white/25 text-white hover:border-primary hover:text-primary'
+                            }`}
+                          >
+                            {isAdded5 ? '+5✓' : '+5'}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setActiveProduct(laptop)}
+                            className="px-4 py-2.5 rounded-full border border-white/25 text-white font-display text-sm font-semibold hover:border-white transition-colors"
+                          >
+                            Обзор
+                          </button>
+                        </footer>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="overflow-x-auto rounded-2xl border border-white/15 bg-black">
+                <table className="w-full min-w-[680px] text-left border-collapse">
+                  <thead>
+                    <tr className="border-b border-white/15 font-mono-tabular text-[12px] uppercase text-white/50">
+                      <th className="py-3.5 px-4 font-normal">SKU</th>
+                      <th className="py-3.5 px-4 font-normal">Модель и характеристики</th>
+                      <th className="py-3.5 px-4 font-normal">Состояние</th>
+                      <th className="py-3.5 px-4 font-normal">Наличие</th>
+                      <th className="py-3.5 px-4 font-normal">Цена</th>
+                      <th className="py-3.5 px-4 font-normal text-right">Быстрый заказ</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-white/10 text-xs">
+                    {filteredLaptops.map((laptop) => {
+                      const isAdded1 = justAddedKey === `${laptop.id}:1`;
+                      const isAdded5 = justAddedKey === `${laptop.id}:5`;
+                      return (
+                        <tr key={laptop.id} className="hover:bg-white/5 transition-colors">
+                          <td className="py-3.5 px-4 font-mono-tabular text-white/60">{laptop.sku}</td>
+                          <td className="py-3.5 px-4">
+                            <button
+                              type="button"
+                              onClick={() => setActiveProduct(laptop)}
+                              className="font-display font-semibold text-sm text-white hover:text-primary text-left"
+                            >
+                              {laptop.name}
+                            </button>
+                            <div className="font-mono-tabular text-[11px] text-white/60 mt-0.5">
+                              {[laptop.shortSpec, laptop.configs[0]?.label].filter(Boolean).join(' · ')}
+                            </div>
+                          </td>
+                          <td className="py-3.5 px-4 text-white">{laptop.grade}</td>
+                          <td className="py-3.5 px-4 font-mono-tabular font-bold text-primary whitespace-nowrap">
+                            {laptop.stockQty} шт.
+                          </td>
+                          <td className="py-3.5 px-4 font-mono-tabular font-bold text-sm text-white whitespace-nowrap">
+                            {formatSom(laptop.basePrice)}
+                          </td>
+                          <td className="py-3.5 px-4 text-right">
+                            <div className="inline-flex items-center gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() => handleAddToCart(laptop, laptop.configs[0]?.id, 'gift-kit', false, 1)}
+                                className={`px-3 py-1.5 rounded-full text-xs font-bold font-mono-tabular ${
+                                  isAdded1 ? 'bg-white text-black' : 'bg-primary text-black'
+                                }`}
+                              >
+                                {isAdded1 ? '+1✓' : '+1'}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleAddToCart(laptop, laptop.configs[0]?.id, 'gift-kit', false, 5)}
+                                className={`px-3 py-1.5 rounded-full border text-xs font-bold font-mono-tabular ${
+                                  isAdded5 ? 'border-primary bg-primary text-black' : 'border-white/25 text-white hover:border-primary'
+                                }`}
+                              >
+                                {isAdded5 ? '+5✓' : '+5'}
+                              </button>
+                              <a
+                                href={getWhatsAppUrl(
+                                  `Здравствуйте! Интересует ноутбук ${laptop.name} (${laptop.sku}, ${formatSom(laptop.basePrice)}) в Megaline.`
+                                )}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                aria-label={`Написать в WhatsApp по ${laptop.name}`}
+                                className="w-8 h-7 rounded-full border border-white/20 text-white/70 hover:border-[#25D366] hover:text-[#25D366] inline-flex items-center justify-center transition-colors"
+                              >
+                                <WhatsAppIcon className="w-3.5 h-3.5" />
+                              </a>
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
           </div>
         </section>
 
-        {/* Section 3: What comes with every laptop */}
-        <section id="packaging" className="py-14 border-t border-[#E4E4DF]">
-          <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="max-w-2xl mb-9">
-              <p className="text-xs font-medium uppercase tracking-wider text-[#575D68]">
-                Комплектация и условия
-              </p>
-              <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#111317] mt-1 tracking-tight text-balance">
-                3 подарка к каждому ноутбуку
-              </h2>
-              <p className="text-sm text-[#4B515C] mt-3 leading-relaxed">
-                Скидок нет: вместо них кэшбэк. От 5 шт. в заказе — кэшбэк 3%, от 10 шт. — 5%.
+        {/* Gifts and terms */}
+        <section id="gifts" className="py-16 px-4 md:px-8 border-t border-white/10 bg-black">
+          <div className="max-w-[1360px] mx-auto">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+              <div>
+                <span className="font-mono-tabular text-[12px] tracking-[0.2em] text-primary uppercase">
+                  Комплектация и условия
+                </span>
+                <h2 className="font-display font-semibold text-[26px] leading-8 md:text-4xl md:leading-[42px] tracking-[-0.6px] text-white mt-2">
+                  3 подарка к каждому ноутбуку
+                </h2>
+              </div>
+              <p className="text-[15px] leading-6 text-white/70 max-w-md">
+                Скидок нет — вместо них кэшбэк: от 5 шт. в заказе 3%, от 10 шт. 5%.
               </p>
             </div>
 
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
               {GIFT_ITEMS.map((gift, idx) => (
-                <div key={gift} className="pt-4 border-t border-[#D8D8D1]">
-                  <div className="font-mono-tabular text-xs font-semibold text-blue-700">
-                    0{idx + 1}. В подарок
-                  </div>
-                  <h3 className="font-display text-lg font-semibold text-[#111317] mt-2">{gift}</h3>
+                <div key={gift} className="rounded-2xl border border-white/15 p-6">
+                  <span className="font-mono-tabular text-[12px] text-primary">0{idx + 1} • В ПОДАРОК</span>
+                  <h3 className="font-display text-xl font-medium text-white mt-1">{gift}</h3>
                 </div>
               ))}
+              <div className="rounded-2xl border border-primary p-6">
+                <span className="font-mono-tabular text-[12px] text-primary">ДОСТАВКА ПО КР</span>
+                <h3 className="font-display text-xl font-medium text-white mt-1">Бесплатно от 50 000 сом</h3>
+              </div>
             </div>
           </div>
         </section>
@@ -974,59 +930,49 @@ export function App() {
         <LocationsSection />
       </main>
 
-      {/* Section 4: Footer */}
-      <footer className="border-t border-[#D8C6A8] bg-[#E2D1B5]">
-        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+      {/* Footer */}
+      <footer className="border-t border-white/15 bg-black py-12 px-4 md:px-8">
+        <div className="max-w-[1360px] mx-auto flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
           <div className="flex items-center gap-3">
-            <span className="w-11 h-11 rounded-full overflow-hidden bg-[#050608] shrink-0 inline-flex items-center justify-center border border-[#111317]/15">
-              <img
-                src={MEGALINE_LOGO}
-                alt="Логотип Megaline"
-                className="w-full h-full object-contain"
-              />
-            </span>
+            <img
+              src={MEGALINE_LOGO}
+              alt="Логотип Megaline"
+              className="w-9 h-9 rounded-full object-cover border border-white/15 bg-black"
+            />
             <div>
-              <div className="font-display text-xl font-bold text-[#111317]">Megaline</div>
-              <p className="text-xs text-[#575D68] mt-0.5">
-                Бишкек: ТЦ «Берекет Гранд», № 127 · Ош: ул. Масалиева, 46а
-              </p>
+              <span className="block font-display text-xl font-medium text-white">MEGALINE</span>
+              <span className="font-mono-tabular text-[12px] text-white/60">
+                Бишкек: ТЦ «Берекет Гранд», № 127 • Ош: ул. Масалиева, 46а
+              </span>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-6 text-xs text-[#575D68]">
-            <a href="#catalog" className="hover:text-[#111317] transition-colors">
-              Ноутбуки
-            </a>
-            <a href="#locations" className="hover:text-[#111317] transition-colors">
-              Адреса
-            </a>
-            <a href="#compare" className="hover:text-[#111317] transition-colors">
-              Сравнение
-            </a>
+          <div className="flex flex-wrap items-center gap-6 font-mono-tabular text-[12px]">
+            <span className="text-white/70">Кэшбэк 3% / 5%</span>
+            <span className="text-white/70">Доставка 0 сом от 50 000</span>
             <a
               href={getWhatsAppUrl('Здравствуйте! Хочу уточнить наличие ноутбуков в Megaline.')}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 font-semibold text-emerald-700 hover:text-emerald-800 transition-colors"
+              className="inline-flex items-center gap-1.5 text-primary hover:underline"
             >
               <WhatsAppIcon className="w-3.5 h-3.5" />
-              <span className="font-mono-tabular">{WHATSAPP_DISPLAY}</span>
+              {WHATSAPP_DISPLAY}
             </a>
             <a
               href={INSTAGRAM_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 font-semibold text-blue-700 hover:text-blue-800 transition-colors"
+              className="inline-flex items-center gap-1.5 text-white/70 hover:text-primary"
             >
               <Instagram className="w-3.5 h-3.5" />
-              <span>@megaline_mobi</span>
+              @megaline_mobi
             </a>
-            <span>© 2026 Megaline</span>
+            <span className="text-white/50">© 2026 Megaline</span>
           </div>
         </div>
       </footer>
 
-      {/* Product Configurator Modal */}
       <ProductModal
         product={activeProduct}
         isCompared={activeProduct ? compareIds.includes(activeProduct.id) : false}
@@ -1035,7 +981,6 @@ export function App() {
         onAddToCart={handleAddToCart}
       />
 
-      {/* Slide-Over Mix & Match Cart / Order Drawer */}
       <CartDrawer
         open={cartOpen}
         items={cartItems}

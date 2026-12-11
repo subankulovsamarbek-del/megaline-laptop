@@ -14,12 +14,12 @@ export function ProductImage({ src, alt, title, className = '' }: ProductImagePr
   if (failed || !src) {
     return (
       <div
-        className={`flex flex-col items-center justify-center bg-[#EFEFE9] text-[#575D68] p-6 text-center ${className}`}
+        className={`flex flex-col items-center justify-center bg-white/5 text-white/60 p-6 text-center ${className}`}
         role="img"
         aria-label={alt}
       >
-        <Laptop className="w-10 h-10 stroke-[1.5] text-[#111317]/60 mb-2" />
-        <span className="font-display text-sm font-semibold text-[#111317]">{title}</span>
+        <Laptop className="w-10 h-10 stroke-[1.5] text-white/60 mb-2" />
+        <span className="font-display text-sm font-semibold text-white">{title}</span>
       </div>
     );
   }
