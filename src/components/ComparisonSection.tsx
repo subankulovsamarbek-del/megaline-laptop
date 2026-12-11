@@ -84,14 +84,6 @@ export function ComparisonSection({
                 ))}
               </tr>
               <tr>
-                <td className="py-3.5 px-5 text-[#575D68] font-medium">Наличие</td>
-                {displayProducts.map((item) => (
-                  <td key={item.id} className="py-3.5 px-5 font-mono-tabular text-emerald-700 font-medium">
-                    {item.stockQty} шт.
-                  </td>
-                ))}
-              </tr>
-              <tr>
                 <td className="py-3.5 px-5 text-[#575D68] font-medium">Процессор</td>
                 {displayProducts.map((item) => (
                   <td key={item.id} className="py-3.5 px-5 text-[#111317]">

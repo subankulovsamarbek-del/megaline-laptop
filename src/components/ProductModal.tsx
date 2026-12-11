@@ -127,12 +127,6 @@ export function ProductModal({
                 </dd>
               </div>
               <div>
-                <dt className="text-[#575D68]">На складе</dt>
-                <dd className="font-mono-tabular font-semibold text-emerald-700 mt-0.5">
-                  {product.stockQty} шт.
-                </dd>
-              </div>
-              <div>
                 <dt className="text-[#575D68]">Батарея</dt>
                 <dd className="font-medium text-[#111317] mt-0.5">{product.battery}</dd>
               </div>
@@ -157,7 +151,7 @@ export function ProductModal({
                 <span aria-hidden="true">·</span>
                 <span>{product.grade}</span>
                 <span aria-hidden="true">·</span>
-                <span className="text-emerald-700">В наличии ({product.stockQty} шт.)</span>
+                <span className="text-emerald-700">В наличии</span>
               </div>
 
               <h2

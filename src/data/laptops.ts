@@ -78,12 +78,12 @@ export const PACKAGING_OPTIONS: PackagingOption[] = [
   {
     id: 'gift-kit',
     label: 'Подарки к ноутбуку',
-    hint: 'В подарок: зарядка, сумка, коврик и мышка',
+    hint: 'В подарок: сумка, коврик и мышка',
     priceDelta: 0,
   },
 ];
 
-export const GIFT_ITEMS = ['Зарядка', 'Сумка', 'Коврик', 'Мышка'];
+export const GIFT_ITEMS = ['Сумка', 'Коврик', 'Мышка'];
 
 export const ENGRAVING_PRICE = 500;
 
@@ -355,7 +355,6 @@ export function exportStockCsv(items: LaptopProduct[]): void {
     'Состояние',
     'Процессор',
     'Базовая конфигурация',
-    'В наличии (шт)',
     'Цена (сом)',
   ];
   const rows = items.map((p) => [
@@ -365,7 +364,6 @@ export function exportStockCsv(items: LaptopProduct[]): void {
     p.grade,
     `"${p.cpu}"`,
     `"${p.configs[0]?.label ?? ''}"`,
-    String(p.stockQty),
     String(p.basePrice),
   ]);
   const csvContent =

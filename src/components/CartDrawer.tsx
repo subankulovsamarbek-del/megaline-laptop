@@ -52,7 +52,7 @@ interface CartDrawerProps {
   onClearCart: () => void;
 }
 
-const FREE_DELIVERY_THRESHOLD = 75000;
+const FREE_DELIVERY_THRESHOLD = 50000;
 const DELIVERY_FEE = 500;
 
 export function CartDrawer({
@@ -321,7 +321,7 @@ export function CartDrawer({
                 Заказ пока пуст
               </div>
               <p className="text-sm text-[#575D68] max-w-xs mx-auto">
-                Выбирайте от 1 ноутбука. К каждому в подарок зарядка, сумка, коврик и мышка. От 5 шт.
+                Выбирайте от 1 ноутбука. К каждому в подарок сумка, коврик и мышка. От 5 шт.
                 — кэшбэк 3%, от 10 шт. — 5%.
               </p>
             </div>
@@ -489,7 +489,7 @@ export function CartDrawer({
               </div>
               <div className="flex justify-between text-[#575D68]">
                 <span>В подарок</span>
-                <span className="text-[#111317]">зарядка, сумка, коврик, мышка</span>
+                <span className="text-[#111317]">сумка, коврик, мышка</span>
               </div>
               <div className="flex justify-between text-[#575D68]">
                 <span>Доставка по Бишкеку / КР</span>

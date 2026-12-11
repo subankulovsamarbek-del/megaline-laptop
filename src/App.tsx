@@ -236,7 +236,7 @@ export function App() {
   };
 
   return (
-    <div id="top" className="min-h-screen flex flex-col bg-[#F7F7F5] text-[#111317]">
+    <div id="top" className="min-h-screen flex flex-col bg-[#E9DCC6] text-[#111317]">
       {gmpQuotaExceeded && (
         <div className="bg-amber-50 border-b border-amber-200 text-amber-900 px-4 py-2.5 text-xs md:text-sm text-center sticky top-0 z-50 shadow-sm">
           <span>
@@ -254,7 +254,7 @@ export function App() {
         </div>
       )}
       {/* Strict 3-Zone Top Bar */}
-      <header className="sticky top-0 z-30 bg-[#F7F7F5]/95 border-b border-[#E4E4DF]">
+      <header className="sticky top-0 z-30 bg-[#E9DCC6]/95 border-b border-[#D8C6A8]">
         <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-8">
           <a
             href="#top"
@@ -336,8 +336,8 @@ export function App() {
 
                 <p className="mt-3.5 text-sm sm:text-base text-[#4B515C] leading-relaxed max-w-xl">
                   HP EliteBook, Dell Latitude, Lenovo ThinkPad, Apple MacBook и Microsoft Surface в
-                  наличии на складе в Бишкеке. Новые и привозные ноутбуки, и к каждому в подарок зарядка,
-                  сумка, коврик и мышка. От 5 шт. — кэшбэк 3%, от 10 шт. — 5%.
+                  наличии на складе в Бишкеке. Новые и привозные ноутбуки, и к каждому в подарок сумка, коврик
+                  и мышка. От 5 шт. — кэшбэк 3%, от 10 шт. — 5%.
                 </p>
 
                 <div className="mt-6 flex flex-wrap items-center gap-3">
@@ -382,16 +382,8 @@ export function App() {
               </div>
             </div>
 
-            {/* 4-Column Wholesale & Stock Facts Strip */}
-            <div className="mt-8 pt-6 border-t border-[#E4E4DF] grid grid-cols-2 lg:grid-cols-4 gap-6">
-              <div>
-                <div className="font-mono-tabular text-xl font-bold text-[#111317]">
-                  {totalWarehouseStock} шт.
-                </div>
-                <div className="text-xs text-[#575D68] mt-1">
-                  Готово к отгрузке на складе в Бишкеке
-                </div>
-              </div>
+            {/* Facts strip: cashback, gifts, delivery */}
+            <div className="mt-8 pt-6 border-t border-[#D8C6A8] grid grid-cols-2 lg:grid-cols-3 gap-6">
               <div>
                 <div className="font-mono-tabular text-xl font-bold text-[#111317]">
                   3% / 5%
@@ -402,10 +394,10 @@ export function App() {
               </div>
               <div>
                 <div className="font-mono-tabular text-xl font-bold text-[#111317]">
-                  4 подарка
+                  3 подарка
                 </div>
                 <div className="text-xs text-[#575D68] mt-1">
-                  Зарядка · сумка · коврик · мышка
+                  Сумка · коврик · мышка
                 </div>
               </div>
               <div>
@@ -413,7 +405,7 @@ export function App() {
                   0 сом
                 </div>
                 <div className="text-xs text-[#575D68] mt-1">
-                  Доставка от 75 000 сом по Бишкеку и КР
+                  Бесплатная доставка по КР от 50 000 сом
                 </div>
               </div>
             </div>
@@ -489,7 +481,6 @@ export function App() {
                     <option value="popular">По популярности</option>
                     <option value="price-asc">Сначала дешевле</option>
                     <option value="price-desc">Сначала дороже</option>
-                    <option value="stock-desc">Больше на складе</option>
                   </select>
                 </div>
 
@@ -669,7 +660,7 @@ export function App() {
                   <span className="font-mono-tabular">
                     Найдено позиций: {filteredLaptops.length} из {LAPTOPS.length}
                   </span>
-                  <span>Цена за ноутбук, в подарок зарядка, сумка, коврик и мышка (сом)</span>
+                  <span>Цена за ноутбук, в подарок сумка, коврик и мышка (сом)</span>
                 </div>
 
                 {filteredLaptops.length === 0 ? (
@@ -720,10 +711,6 @@ export function App() {
                                   <span>{laptop.brand}</span>
                                   <span aria-hidden="true">·</span>
                                   <span>{laptop.grade}</span>
-                                  <span aria-hidden="true">·</span>
-                                  <span className="font-mono-tabular text-emerald-700">
-                                    {laptop.stockQty} шт.
-                                  </span>
                                 </div>
 
                                 <button
@@ -841,8 +828,7 @@ export function App() {
                         <tr className="border-b border-[#EAEAE4] bg-[#FBFBF9] text-[11px] font-semibold uppercase tracking-wider text-[#575D68]">
                           <th className="py-3.5 px-4">SKU</th>
                           <th className="py-3.5 px-4">Модель и характеристики</th>
-                          <th className="py-3.5 px-4">Класс</th>
-                          <th className="py-3.5 px-4">Остаток</th>
+                          <th className="py-3.5 px-4">Состояние</th>
                           <th className="py-3.5 px-4">Цена</th>
                           <th className="py-3.5 px-4 text-right">Быстрый заказ</th>
                         </tr>
@@ -871,9 +857,6 @@ export function App() {
                               </td>
                               <td className="py-3.5 px-4 font-medium text-[#111317]">
                                 {laptop.grade}
-                              </td>
-                              <td className="py-3.5 px-4 font-mono-tabular font-semibold text-emerald-700">
-                                {laptop.stockQty} шт.
                               </td>
                               <td className="py-3.5 px-4 font-mono-tabular font-bold text-sm text-[#111317] whitespace-nowrap">
                                 {formatSom(laptop.basePrice)}
@@ -947,7 +930,7 @@ export function App() {
                 Комплектация и условия
               </p>
               <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#111317] mt-1 tracking-tight text-balance">
-                4 подарка к каждому ноутбуку
+                3 подарка к каждому ноутбуку
               </h2>
               <p className="text-sm text-[#4B515C] mt-3 leading-relaxed">
                 Скидок нет: вместо них кэшбэк. От 5 шт. в заказе — кэшбэк 3%, от 10 шт. — 5%.
@@ -978,7 +961,7 @@ export function App() {
       </main>
 
       {/* Section 4: Footer */}
-      <footer className="border-t border-[#E4E4DF] bg-white">
+      <footer className="border-t border-[#D8C6A8] bg-[#E2D1B5]">
         <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
           <div className="flex items-center gap-3">
             <span className="w-11 h-11 rounded-full overflow-hidden bg-[#050608] shrink-0 inline-flex items-center justify-center border border-[#111317]/15">
