@@ -669,7 +669,7 @@ export function App() {
                   <span className="font-mono-tabular">
                     Найдено позиций: {filteredLaptops.length} из {LAPTOPS.length}
                   </span>
-                  <span>Цены указаны за «Только устройство» (опт/розница в сом)</span>
+                  <span>Цена за ноутбук, в подарок зарядка, сумка, коврик и мышка (сом)</span>
                 </div>
 
                 {filteredLaptops.length === 0 ? (
