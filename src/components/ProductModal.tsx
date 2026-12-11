@@ -115,7 +115,7 @@ export function ProductModal({
               </div>
 
               <p className="mt-4 text-xs sm:text-sm text-[#4B515C] leading-relaxed">
-                {product.description}
+                {product.description || product.shortSpec}
               </p>
             </div>
 
@@ -126,20 +126,26 @@ export function ProductModal({
                   {product.sku}
                 </dd>
               </div>
+              {product.battery && (
               <div>
                 <dt className="text-[#575D68]">Батарея</dt>
                 <dd className="font-medium text-[#111317] mt-0.5">{product.battery}</dd>
               </div>
+              )}
+              {product.weight && (
               <div>
                 <dt className="text-[#575D68]">Масса</dt>
                 <dd className="font-mono-tabular font-medium text-[#111317] mt-0.5">
                   {product.weight}
                 </dd>
               </div>
+              )}
+              {product.ports && (
               <div className="col-span-2">
                 <dt className="text-[#575D68]">Порты и разъёмы</dt>
                 <dd className="font-medium text-[#111317] mt-0.5">{product.ports}</dd>
               </div>
+              )}
             </dl>
           </div>
 
@@ -151,7 +157,7 @@ export function ProductModal({
                 <span aria-hidden="true">·</span>
                 <span>{product.grade}</span>
                 <span aria-hidden="true">·</span>
-                <span className="text-emerald-700">В наличии</span>
+                <span className="text-emerald-700">В наличии: {product.stockQty} шт.</span>
               </div>
 
               <h2
@@ -308,18 +314,24 @@ export function ProductModal({
 
               {/* Specs mini table */}
               <dl className="mt-4 pt-3 border-t border-[#EAEAE4] space-y-1.5 text-xs">
+                {product.cpu && (
                 <div className="flex justify-between gap-4">
                   <dt className="text-[#575D68]">Процессор</dt>
                   <dd className="font-medium text-[#111317] text-right">{product.cpu}</dd>
                 </div>
+                )}
+                {product.gpu && (
                 <div className="flex justify-between gap-4">
                   <dt className="text-[#575D68]">Графика</dt>
                   <dd className="font-medium text-[#111317] text-right">{product.gpu}</dd>
                 </div>
+                )}
+                {product.display && (
                 <div className="flex justify-between gap-4">
                   <dt className="text-[#575D68]">Дисплей</dt>
                   <dd className="font-medium text-[#111317] text-right">{product.display}</dd>
                 </div>
+                )}
               </dl>
             </div>
 

@@ -5,11 +5,11 @@ import gamingTitanImg from '../assets/images/laptop_gaming_titan_1796984857719.j
 import carbonWorkImg from '../assets/images/laptop_workstation_carbon_1796984859250.jpg';
 import studentLiteImg from '../assets/images/laptop_student_sage_1796984860348.jpg';
 
-export type LaptopBrand = 'HP' | 'Dell' | 'Lenovo' | 'Apple' | 'Microsoft';
+export type LaptopBrand = string;
 // Condition of the laptop: brand new, or imported (used, brought in from abroad, no box).
 export type LaptopGrade = 'Новый' | 'Привозной';
-export type CpuFamily = 'Intel Core i5' | 'Intel Core i7' | 'AMD Ryzen' | 'Apple M';
-export type ScreenSizeGroup = '13.3"–13.5"' | '14.0"' | '15.6"–16.0"';
+export type CpuFamily = string;
+export type ScreenSizeGroup = string;
 
 export interface PackagingOption {
   id: 'gift-kit';

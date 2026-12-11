@@ -13,8 +13,6 @@ import {
   SlidersHorizontal,
 } from 'lucide-react';
 import {
-  BRANDS,
-  CPU_FAMILIES,
   CpuFamily,
   exportStockCsv,
   formatSom,
@@ -25,13 +23,12 @@ import {
   LaptopBrand,
   LaptopGrade,
   LaptopProduct,
-  LAPTOPS,
   GIFT_ITEMS,
   PackagingOption,
-  SCREEN_SIZES,
   ScreenSizeGroup,
   WHATSAPP_DISPLAY,
 } from './data/laptops';
+import { distinct, useCatalog } from './data/catalog';
 import { ProductImage } from './components/ProductImage';
 import { ProductModal } from './components/ProductModal';
 import { CartDrawer, CartItem } from './components/CartDrawer';
@@ -47,6 +44,11 @@ const COMPARE_STORAGE_KEY = 'megaline_compare_v2';
 const MEGALINE_LOGO = '/assets/megaline-logo.png';
 
 export function App() {
+  // Live catalog from MoySklad (falls back to the demo list); filters are built from what is in it.
+  const laptops = useCatalog();
+  const brands = useMemo(() => distinct(laptops, (l) => l.brand), [laptops]);
+  const cpuFamilies = useMemo(() => distinct(laptops, (l) => l.cpuFamily).sort(), [laptops]);
+  const screenSizes = useMemo(() => distinct(laptops, (l) => l.screenSize).sort(), [laptops]);
   const [selectedBrands, setSelectedBrands] = useState<LaptopBrand[]>([]);
   const [selectedGrades, setSelectedGrades] = useState<LaptopGrade[]>([]);
   const [selectedCpus, setSelectedCpus] = useState<CpuFamily[]>([]);
@@ -107,13 +109,13 @@ export function App() {
   );
 
   const totalWarehouseStock = useMemo(
-    () => LAPTOPS.reduce((sum, item) => sum + item.stockQty, 0),
-    []
+    () => laptops.reduce((sum, item) => sum + item.stockQty, 0),
+    [laptops]
   );
 
   const filteredLaptops = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
-    const list = LAPTOPS.filter((laptop) => {
+    const list = laptops.filter((laptop) => {
       if (selectedBrands.length > 0 && !selectedBrands.includes(laptop.brand)) return false;
       if (selectedGrades.length > 0 && !selectedGrades.includes(laptop.grade)) return false;
       if (selectedCpus.length > 0 && !selectedCpus.includes(laptop.cpuFamily)) return false;
@@ -132,14 +134,14 @@ export function App() {
     if (sortBy === 'price-desc') return [...list].sort((a, b) => b.basePrice - a.basePrice);
     if (sortBy === 'stock-desc') return [...list].sort((a, b) => b.stockQty - a.stockQty);
     return [...list].sort((a, b) => a.popularRank - b.popularRank);
-  }, [selectedBrands, selectedGrades, selectedCpus, selectedScreens, searchQuery, sortBy]);
+  }, [laptops, selectedBrands, selectedGrades, selectedCpus, selectedScreens, searchQuery, sortBy]);
 
   const comparedProducts = useMemo(
     () =>
       compareIds
-        .map((id) => LAPTOPS.find((item) => item.id === id))
+        .map((id) => laptops.find((item) => item.id === id))
         .filter((item): item is LaptopProduct => Boolean(item)),
-    [compareIds]
+    [laptops, compareIds]
   );
 
   const activeFilterCount =
@@ -211,7 +213,7 @@ export function App() {
       prev
         .map((item) => {
           if (item.key !== key) return item;
-          const product = LAPTOPS.find((p) => p.id === item.productId);
+          const product = laptops.find((p) => p.id === item.productId);
           const maxQty = product?.stockQty ?? 99;
           return { ...item, quantity: Math.min(maxQty, item.quantity + delta) };
         })
@@ -429,7 +431,7 @@ export function App() {
                 >
                   Все бренды
                 </button>
-                {BRANDS.map((brand) => {
+                {brands.map((brand) => {
                   const active = selectedBrands.length === 1 && selectedBrands[0] === brand;
                   return (
                     <button
@@ -543,8 +545,8 @@ export function App() {
                     Бренд
                   </div>
                   <div className="space-y-2">
-                    {BRANDS.map((brand) => {
-                      const count = LAPTOPS.filter((l) => l.brand === brand).length;
+                    {brands.map((brand) => {
+                      const count = laptops.filter((l) => l.brand === brand).length;
                       return (
                         <label
                           key={brand}
@@ -573,7 +575,7 @@ export function App() {
                   </div>
                   <div className="space-y-2">
                     {GRADES.map((grade) => {
-                      const count = LAPTOPS.filter((l) => l.grade === grade).length;
+                      const count = laptops.filter((l) => l.grade === grade).length;
                       return (
                         <label
                           key={grade}
@@ -601,8 +603,8 @@ export function App() {
                     Процессор
                   </div>
                   <div className="space-y-2">
-                    {CPU_FAMILIES.map((cpu) => {
-                      const count = LAPTOPS.filter((l) => l.cpuFamily === cpu).length;
+                    {cpuFamilies.map((cpu) => {
+                      const count = laptops.filter((l) => l.cpuFamily === cpu).length;
                       return (
                         <label
                           key={cpu}
@@ -630,8 +632,8 @@ export function App() {
                     Диагональ экрана
                   </div>
                   <div className="space-y-2">
-                    {SCREEN_SIZES.map((sz) => {
-                      const count = LAPTOPS.filter((l) => l.screenSize === sz).length;
+                    {screenSizes.map((sz) => {
+                      const count = laptops.filter((l) => l.screenSize === sz).length;
                       return (
                         <label
                           key={sz}
@@ -658,7 +660,7 @@ export function App() {
               <div className="lg:col-span-9">
                 <div className="flex items-center justify-between mb-4 text-xs text-[#575D68]">
                   <span className="font-mono-tabular">
-                    Найдено позиций: {filteredLaptops.length} из {LAPTOPS.length}
+                    Найдено позиций: {filteredLaptops.length} из {laptops.length}
                   </span>
                   <span>Цена за ноутбук, в подарок сумка, коврик и мышка (сом)</span>
                 </div>
@@ -740,6 +742,9 @@ export function App() {
 
                               <p className="text-xs text-[#575D68] mt-1 leading-relaxed">
                                 {laptop.shortSpec}
+                              </p>
+                              <p className="text-xs font-semibold text-emerald-700 mt-1.5">
+                                В наличии: {laptop.stockQty} шт.
                               </p>
                             </div>
 
@@ -829,6 +834,7 @@ export function App() {
                           <th className="py-3.5 px-4">SKU</th>
                           <th className="py-3.5 px-4">Модель и характеристики</th>
                           <th className="py-3.5 px-4">Состояние</th>
+                          <th className="py-3.5 px-4">Наличие</th>
                           <th className="py-3.5 px-4">Цена</th>
                           <th className="py-3.5 px-4 text-right">Быстрый заказ</th>
                         </tr>
@@ -852,11 +858,14 @@ export function App() {
                                   {laptop.name}
                                 </button>
                                 <div className="text-[11px] text-[#575D68] mt-0.5">
-                                  {laptop.shortSpec} · {laptop.configs[0]?.label}
+                                  {[laptop.shortSpec, laptop.configs[0]?.label].filter(Boolean).join(' · ')}
                                 </div>
                               </td>
                               <td className="py-3.5 px-4 font-medium text-[#111317]">
                                 {laptop.grade}
+                              </td>
+                              <td className="py-3.5 px-4 font-mono-tabular font-semibold text-emerald-700 whitespace-nowrap">
+                                {laptop.stockQty} шт.
                               </td>
                               <td className="py-3.5 px-4 font-mono-tabular font-bold text-sm text-[#111317] whitespace-nowrap">
                                 {formatSom(laptop.basePrice)}
@@ -952,7 +961,7 @@ export function App() {
 
         <ComparisonSection
           selectedProducts={comparedProducts}
-          allProducts={LAPTOPS}
+          allProducts={laptops}
           onToggleCompare={handleToggleCompare}
           onSelectProduct={setActiveProduct}
         />

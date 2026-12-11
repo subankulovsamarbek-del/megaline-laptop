@@ -14,11 +14,11 @@ import {
   getWhatsAppUrl,
   getCashbackRate,
   INSTAGRAM_URL,
-  LAPTOPS,
   PACKAGING_OPTIONS,
   PackagingOption,
   WHATSAPP_DISPLAY,
 } from '../data/laptops';
+import { useCatalog } from '../data/catalog';
 import { ProductImage } from './ProductImage';
 import { WhatsAppIcon } from './WhatsAppIcon';
 
@@ -63,6 +63,7 @@ export function CartDrawer({
   onRemoveItem,
   onClearCart,
 }: CartDrawerProps) {
+  const laptops = useCatalog();
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [customerName, setCustomerName] = useState('');
   const [phone, setPhone] = useState('');
@@ -84,7 +85,7 @@ export function CartDrawer({
 
   const resolvedItems = items
     .map((item) => {
-      const product = LAPTOPS.find((p) => p.id === item.productId);
+      const product = laptops.find((p) => p.id === item.productId);
       if (!product) return null;
       const config = product.configs.find((c) => c.id === item.configId) ?? product.configs[0];
       const pkg =

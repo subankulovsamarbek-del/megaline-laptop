@@ -11,7 +11,7 @@ interface ProductImageProps {
 export function ProductImage({ src, alt, title, className = '' }: ProductImageProps) {
   const [failed, setFailed] = useState(false);
 
-  if (failed) {
+  if (failed || !src) {
     return (
       <div
         className={`flex flex-col items-center justify-center bg-[#EFEFE9] text-[#575D68] p-6 text-center ${className}`}
