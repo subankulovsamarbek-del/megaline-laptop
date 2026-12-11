@@ -11,6 +11,7 @@ interface StoreBranch {
   details: string;
   hours: string;
   embedQuery: string;
+  mapsUrl?: string;
 }
 
 const STORE_BRANCHES: StoreBranch[] = [
@@ -21,7 +22,8 @@ const STORE_BRANCHES: StoreBranch[] = [
     address: 'ул. Масалиева, 46а',
     details: 'Розничные продажи и выдача оптовых заказов',
     hours: 'Ежедневно 10:00–21:00',
-    embedQuery: 'Ош, проспект Масалиева 46а, Кыргызстан',
+    embedQuery: '40.534521,72.8042485',
+    mapsUrl: 'https://www.google.com/maps?cid=7289317019334100312',
   },
   {
     id: 'bishkek',
@@ -72,7 +74,7 @@ export function LocationsSection() {
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-7 items-stretch">
           {STORE_BRANCHES.map((branch) => {
-            const directionsUrl = buildDirectionsUrl(branch.embedQuery);
+            const directionsUrl = branch.mapsUrl ?? buildDirectionsUrl(branch.embedQuery);
 
             return (
               <article
