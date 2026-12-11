@@ -6,7 +6,8 @@ import carbonWorkImg from '../assets/images/laptop_workstation_carbon_1796984859
 import studentLiteImg from '../assets/images/laptop_student_sage_1796984860348.jpg';
 
 export type LaptopBrand = 'HP' | 'Dell' | 'Lenovo' | 'Apple' | 'Microsoft';
-export type LaptopGrade = 'Grade A+' | 'Grade A' | 'Renewed';
+// Condition of the laptop: brand new, or imported (used, brought in from abroad, no box).
+export type LaptopGrade = 'Новый' | 'Привозной';
 export type CpuFamily = 'Intel Core i5' | 'Intel Core i7' | 'AMD Ryzen' | 'Apple M';
 export type ScreenSizeGroup = '13.3"–13.5"' | '14.0"' | '15.6"–16.0"';
 
@@ -63,7 +64,7 @@ export function getWhatsAppUrl(message?: string): string {
 export const HERO_IMAGE = heroStudioImg;
 
 export const BRANDS: LaptopBrand[] = ['HP', 'Dell', 'Lenovo', 'Apple', 'Microsoft'];
-export const GRADES: LaptopGrade[] = ['Grade A+', 'Grade A', 'Renewed'];
+export const GRADES: LaptopGrade[] = ['Новый', 'Привозной'];
 export const CPU_FAMILIES: CpuFamily[] = [
   'Intel Core i5',
   'Intel Core i7',
@@ -72,11 +73,11 @@ export const CPU_FAMILIES: CpuFamily[] = [
 ];
 export const SCREEN_SIZES: ScreenSizeGroup[] = ['13.3"–13.5"', '14.0"', '15.6"–16.0"'];
 
-// Every laptop ships the same way: renewed, without the original box, with free gifts.
+// Every laptop comes with the same free gifts; imported ones have no original box.
 export const PACKAGING_OPTIONS: PackagingOption[] = [
   {
     id: 'gift-kit',
-    label: 'Renewed · без коробки',
+    label: 'Подарки к ноутбуку',
     hint: 'В подарок: зарядка, сумка, коврик и мышка',
     priceDelta: 0,
   },
@@ -92,7 +93,7 @@ export const LAPTOPS: LaptopProduct[] = [
     sku: 'ML-HP-840G8',
     brand: 'HP',
     name: 'HP EliteBook 840 G8',
-    grade: 'Grade A',
+    grade: 'Привозной',
     cpuFamily: 'Intel Core i5',
     screenSize: '14.0"',
     stockQty: 34,
@@ -120,7 +121,7 @@ export const LAPTOPS: LaptopProduct[] = [
     sku: 'ML-DL-5420',
     brand: 'Dell',
     name: 'Dell Latitude 5420',
-    grade: 'Grade A',
+    grade: 'Привозной',
     cpuFamily: 'Intel Core i5',
     screenSize: '14.0"',
     stockQty: 42,
@@ -147,7 +148,7 @@ export const LAPTOPS: LaptopProduct[] = [
     sku: 'ML-LN-T14G2',
     brand: 'Lenovo',
     name: 'Lenovo ThinkPad T14 Gen 2',
-    grade: 'Grade A+',
+    grade: 'Привозной',
     cpuFamily: 'Intel Core i7',
     screenSize: '14.0"',
     stockQty: 26,
@@ -162,7 +163,7 @@ export const LAPTOPS: LaptopProduct[] = [
     ports: '2× Thunderbolt 4, 2× USB-A, HDMI 2.0, RJ-45, microSD',
     shortSpec: 'Core i7-1165G7 · 14.0" FHD · MIL-STD-810H',
     description:
-      'Легендарная эргономичная клавиатура ThinkPad, корпус из магниевого сплава и углепластика. Минимальные следы эксплуатации категории Grade A+.',
+      'Легендарная эргономичная клавиатура ThinkPad, корпус из магниевого сплава и углепластика. Минимальные следы эксплуатации.',
     configs: [
       { id: '16-256', label: '16 ГБ / 256 ГБ SSD', ram: '16 ГБ DDR4', ssd: '256 ГБ NVMe', priceDelta: 0 },
       { id: '16-512', label: '16 ГБ / 512 ГБ SSD', ram: '16 ГБ DDR4', ssd: '512 ГБ NVMe', priceDelta: 2900 },
@@ -175,7 +176,7 @@ export const LAPTOPS: LaptopProduct[] = [
     sku: 'ML-AP-MBP14M1',
     brand: 'Apple',
     name: 'Apple MacBook Pro 14 M1 Pro',
-    grade: 'Renewed',
+    grade: 'Привозной',
     cpuFamily: 'Apple M',
     screenSize: '14.0"',
     stockQty: 14,
@@ -203,7 +204,7 @@ export const LAPTOPS: LaptopProduct[] = [
     sku: 'ML-DL-7420',
     brand: 'Dell',
     name: 'Dell Latitude 7420 Carbon',
-    grade: 'Grade A+',
+    grade: 'Привозной',
     cpuFamily: 'Intel Core i7',
     screenSize: '14.0"',
     stockQty: 19,
@@ -230,7 +231,7 @@ export const LAPTOPS: LaptopProduct[] = [
     sku: 'ML-HP-450G9',
     brand: 'HP',
     name: 'HP ProBook 450 G9',
-    grade: 'Grade A+',
+    grade: 'Привозной',
     cpuFamily: 'Intel Core i5',
     screenSize: '15.6"–16.0"',
     stockQty: 23,
@@ -257,7 +258,7 @@ export const LAPTOPS: LaptopProduct[] = [
     sku: 'ML-MS-SL4',
     brand: 'Microsoft',
     name: 'Microsoft Surface Laptop 4',
-    grade: 'Renewed',
+    grade: 'Привозной',
     cpuFamily: 'AMD Ryzen',
     screenSize: '13.3"–13.5"',
     stockQty: 16,
@@ -284,7 +285,7 @@ export const LAPTOPS: LaptopProduct[] = [
     sku: 'ML-LN-X1G9',
     brand: 'Lenovo',
     name: 'Lenovo ThinkPad X1 Carbon Gen 9',
-    grade: 'Grade A',
+    grade: 'Привозной',
     cpuFamily: 'Intel Core i7',
     screenSize: '14.0"',
     stockQty: 12,
@@ -311,7 +312,7 @@ export const LAPTOPS: LaptopProduct[] = [
     sku: 'ML-AP-MBAM2',
     brand: 'Apple',
     name: 'Apple MacBook Air 13.6 M2',
-    grade: 'Renewed',
+    grade: 'Привозной',
     cpuFamily: 'Apple M',
     screenSize: '13.3"–13.5"',
     stockQty: 18,

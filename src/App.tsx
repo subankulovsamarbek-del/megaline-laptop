@@ -331,13 +331,13 @@ export function App() {
                   className="font-display font-bold text-[#111317] tracking-tight leading-[1.06] mt-2.5 text-balance"
                   style={{ fontSize: 'clamp(2rem, 3.6vw, 3.1rem)' }}
                 >
-                  Каталог ноутбуков класса Grade A и Renewed
+                  Каталог новых и привозных ноутбуков
                 </h1>
 
                 <p className="mt-3.5 text-sm sm:text-base text-[#4B515C] leading-relaxed max-w-xl">
                   HP EliteBook, Dell Latitude, Lenovo ThinkPad, Apple MacBook и Microsoft Surface в
-                  наличии на складе в Бишкеке. Все ноутбуки Renewed, без коробки, и к каждому в подарок
-                  зарядка, сумка, коврик и мышка. От 5 шт. — кэшбэк 3%, от 10 шт. — 5%.
+                  наличии на складе в Бишкеке. Новые и привозные ноутбуки, и к каждому в подарок зарядка,
+                  сумка, коврик и мышка. От 5 шт. — кэшбэк 3%, от 10 шт. — 5%.
                 </p>
 
                 <div className="mt-6 flex flex-wrap items-center gap-3">
@@ -578,7 +578,7 @@ export function App() {
                 {/* Grade Checkboxes */}
                 <div className="pt-4 border-t border-[#F0F0EA]">
                   <div className="text-xs font-semibold uppercase tracking-wider text-[#575D68] mb-2.5">
-                    Состояние (Grade)
+                    Состояние
                   </div>
                   <div className="space-y-2">
                     {GRADES.map((grade) => {
@@ -947,7 +947,7 @@ export function App() {
                 Комплектация и условия
               </p>
               <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#111317] mt-1 tracking-tight text-balance">
-                Renewed без коробки, и 4 подарка к каждому ноутбуку
+                4 подарка к каждому ноутбуку
               </h2>
               <p className="text-sm text-[#4B515C] mt-3 leading-relaxed">
                 Скидок нет: вместо них кэшбэк. От 5 шт. в заказе — кэшбэк 3%, от 10 шт. — 5%.

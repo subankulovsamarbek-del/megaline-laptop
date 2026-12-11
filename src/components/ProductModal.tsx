@@ -179,7 +179,7 @@ export function ProductModal({
                 )}
               </div>
 
-              {/* Packaging: one option, renewed without box, with gifts */}
+              {/* Packaging: every laptop comes with the same free gifts */}
               <div className="mt-5">
                 <div className="text-xs font-semibold uppercase tracking-wider text-[#575D68] mb-2">
                   Комплектация
@@ -187,7 +187,7 @@ export function ProductModal({
                 <div className="p-3 rounded-lg border border-blue-700 bg-blue-50/70">
                   <div className="text-xs font-semibold text-[#111317]">{activePackaging.label}</div>
                   <div className="text-[11px] text-[#575D68] mt-1 leading-snug">
-                    Без оригинальной коробки. В подарок к ноутбуку:
+                    {product.grade === 'Привозной' ? 'Без оригинальной коробки. ' : ''}В подарок к ноутбуку:
                   </div>
                   <div className="flex flex-wrap gap-1.5 mt-2">
                     {GIFT_ITEMS.map((gift) => (
