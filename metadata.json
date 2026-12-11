@@ -1,0 +1,8 @@
+{
+  "name": "BlockStack Tetris",
+  "description": "A tactile, precision-crafted Tetris game with SRS rotation, hold queue, ghost piece, synthesized audio, and local high scores.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
