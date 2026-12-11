@@ -76,7 +76,7 @@ export function ComparisonSection({
             </thead>
             <tbody className="divide-y divide-[#EFEFE9] text-xs sm:text-sm">
               <tr>
-                <td className="py-3.5 px-5 text-[#575D68] font-medium">Бренд · Класс</td>
+                <td className="py-3.5 px-5 text-[#575D68] font-medium">Бренд · Состояние</td>
                 {displayProducts.map((item) => (
                   <td key={item.id} className="py-3.5 px-5 text-[#111317]">
                     {item.brand} · {item.grade}
@@ -88,30 +88,6 @@ export function ComparisonSection({
                 {displayProducts.map((item) => (
                   <td key={item.id} className="py-3.5 px-5 text-[#111317]">
                     {item.cpu}
-                  </td>
-                ))}
-              </tr>
-              <tr>
-                <td className="py-3.5 px-5 text-[#575D68] font-medium">Графика</td>
-                {displayProducts.map((item) => (
-                  <td key={item.id} className="py-3.5 px-5 text-[#111317]">
-                    {item.gpu}
-                  </td>
-                ))}
-              </tr>
-              <tr>
-                <td className="py-3.5 px-5 text-[#575D68] font-medium">Дисплей</td>
-                {displayProducts.map((item) => (
-                  <td key={item.id} className="py-3.5 px-5 text-[#111317]">
-                    {item.display}
-                  </td>
-                ))}
-              </tr>
-              <tr>
-                <td className="py-3.5 px-5 text-[#575D68] font-medium">Масса</td>
-                {displayProducts.map((item) => (
-                  <td key={item.id} className="py-3.5 px-5 font-mono-tabular text-[#111317]">
-                    {item.weight}
                   </td>
                 ))}
               </tr>
