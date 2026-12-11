@@ -34,12 +34,41 @@ function latinize(s) {
   return s.replace(/^нр(?=[\s\d])/, 'hp').replace(/[аеорсхук]/g, (c) => ({ а: 'a', е: 'e', о: 'o', р: 'p', с: 'c', х: 'x', у: 'y', к: 'k' })[c]);
 }
 
-/** Strips the "**", "!" and "*" marks people put in front of names. */
+// Words typed in Cyrillic that should read in English on the site.
+const RU_WORDS = {
+  макбук: 'MacBook',
+  макбуке: 'MacBook',
+  эйр: 'Air',
+  аир: 'Air',
+  эир: 'Air',
+  про: 'Pro',
+  нр: 'HP',
+  леново: 'Lenovo',
+  делл: 'Dell',
+  асус: 'ASUS',
+  асер: 'Acer',
+  сурфейс: 'Surface',
+};
+const LOOKALIKE = { а: 'a', е: 'e', о: 'o', р: 'p', с: 'c', х: 'x', у: 'y', к: 'k', н: 'h', т: 't', м: 'm', в: 'b' };
+const LOOKALIKE_UP = { А: 'A', Е: 'E', О: 'O', Р: 'P', С: 'C', Х: 'X', У: 'Y', К: 'K', Н: 'H', Т: 'T', М: 'M', В: 'B' };
+
+function englishWord(word) {
+  const known = RU_WORDS[word.toLowerCase()];
+  if (known) return known;
+  // "Lаptoр": Latin word with a few Cyrillic look-alike letters mixed in
+  if (/[a-z]/i.test(word) && /[а-яё]/i.test(word)) {
+    return word.replace(/[а-яА-Я]/g, (c) => LOOKALIKE[c] ?? LOOKALIKE_UP[c] ?? c);
+  }
+  return word;
+}
+
+/** Strips the "**", "!" and "*" marks people put in front of names and writes model words in English. */
 export function cleanName(raw) {
   return String(raw ?? '')
     .replace(/^[\s*!]+/, '')
     .replace(/\s+/g, ' ')
-    .trim();
+    .trim()
+    .replace(/[a-zа-яё]+/gi, englishWord);
 }
 
 export function parseBrand(name) {

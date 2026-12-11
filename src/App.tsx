@@ -696,7 +696,7 @@ export function App() {
                           <button
                             type="button"
                             onClick={() => setActiveProduct(laptop)}
-                            className="block w-full aspect-[4/3] bg-[#EFEFE9] overflow-hidden text-left focus-visible:outline-2 focus-visible:outline-blue-700"
+                            className="relative block w-full aspect-[4/3] bg-[#EFEFE9] overflow-hidden text-left focus-visible:outline-2 focus-visible:outline-blue-700"
                           >
                             <ProductImage
                               src={laptop.image}
@@ -704,6 +704,11 @@ export function App() {
                               title={laptop.name}
                               className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
                             />
+                            {laptop.sampleImage && (
+                              <span className="absolute bottom-2 left-2 rounded bg-black/55 px-1.5 py-0.5 text-[10px] font-medium text-white">
+                                Фото для примера
+                              </span>
+                            )}
                           </button>
 
                           <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between gap-4">

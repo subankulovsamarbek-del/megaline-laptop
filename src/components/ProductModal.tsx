@@ -105,13 +105,18 @@ export function ProductModal({
           {/* Left Sticky Gallery Column */}
           <div className="lg:col-span-5 bg-[#EFEFE9] p-6 sm:p-8 flex flex-col justify-between gap-6 border-b lg:border-b-0 lg:border-r border-[#E4E4DF]">
             <div>
-              <div className="aspect-[4/3] w-full overflow-hidden rounded-xl bg-[#E7E7E0]">
+              <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-[#E7E7E0]">
                 <ProductImage
                   src={product.image}
                   alt={product.imageAlt}
                   title={product.name}
                   className="w-full h-full object-cover"
                 />
+                {product.sampleImage && (
+                              <span className="absolute bottom-2 left-2 rounded bg-black/55 px-1.5 py-0.5 text-[10px] font-medium text-white">
+                                Фото для примера
+                              </span>
+                            )}
               </div>
 
               <p className="mt-4 text-xs sm:text-sm text-[#4B515C] leading-relaxed">

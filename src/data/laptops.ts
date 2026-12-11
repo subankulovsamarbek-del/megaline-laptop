@@ -48,6 +48,8 @@ export interface LaptopProduct {
   description: string;
   configs: LaptopConfigOption[];
   popularRank: number;
+  /** True when the photo is a stand-in picture, not the actual item. */
+  sampleImage?: boolean;
 }
 
 export const INSTAGRAM_URL =

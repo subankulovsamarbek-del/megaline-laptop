@@ -1,5 +1,25 @@
 import { useEffect, useSyncExternalStore } from 'react';
 import { LAPTOPS, LaptopProduct } from './laptops';
+import silverImg from '../assets/images/laptop_ultrabook_silver_1796984859246.jpg';
+import businessImg from '../assets/images/laptop_workstation_carbon_1796984859250.jpg';
+import graphiteImg from '../assets/images/laptop_pro_graphite_1796984860243.jpg';
+import lightImg from '../assets/images/laptop_student_sage_1796984860348.jpg';
+
+/** A stand-in photo for items without one in MoySklad, picked by the kind of laptop. */
+function samplePhoto(l: LaptopProduct): string {
+  if (l.gpu || /gaming|tuf|nitro|zbook/i.test(l.name)) return graphiteImg;
+  if (l.brand === 'Apple') return silverImg;
+  if (l.brand === 'Microsoft') return lightImg;
+  if (['HP', 'Dell', 'Lenovo'].includes(l.brand)) {
+    return /elite|latitude|think|t14|t13|t480|zbook|830|840/i.test(l.name) ? businessImg : graphiteImg;
+  }
+  return /silver|серебр|white|бел/i.test(l.name) ? silverImg : lightImg;
+}
+
+function withPhoto(l: LaptopProduct): LaptopProduct {
+  if (l.image) return l;
+  return { ...l, image: samplePhoto(l), sampleImage: true };
+}
 
 // The live catalog comes from MoySklad through /api/products. Until it answers (or if the
 // token is not set up yet) the site shows the built-in demo list.
@@ -19,7 +39,7 @@ async function load() {
     if (!res.ok) return;
     const data = (await res.json()) as { laptops?: LaptopProduct[] };
     if (!Array.isArray(data.laptops) || data.laptops.length === 0) return;
-    current = data.laptops;
+    current = data.laptops.map(withPhoto);
     isLive = true;
     listeners.forEach((l) => l());
   } catch {
