@@ -12,6 +12,7 @@ interface StoreBranch {
   hours: string;
   embedQuery: string;
   mapsUrl?: string;
+  embedUrl?: string;
 }
 
 const STORE_BRANCHES: StoreBranch[] = [
@@ -24,6 +25,7 @@ const STORE_BRANCHES: StoreBranch[] = [
     hours: 'Ежедневно 10:00–21:00',
     embedQuery: '40.534521,72.8042485',
     mapsUrl: 'https://www.google.com/maps?cid=7289317019334100312',
+    embedUrl: 'https://www.google.com/maps/embed?pb=!4v1797009676184!6m8!1m7!1sCAoSFkNJSE0wb2dLRUlDQWdJRFRtN09qR0E.!2m2!1d40.53619369824148!2d72.80420898082183!3f262.3674015519844!4f9.634940491854906!5f0.7820865974627469',
   },
   {
     id: 'bishkek',
@@ -82,10 +84,10 @@ export function LocationsSection() {
                 className="rounded-2xl border border-[#E4E4DF] bg-white overflow-hidden flex flex-col justify-between"
               >
                 <div className="w-full h-72 sm:h-80 bg-[#EFEFE9] border-b border-[#E4E4DF]">
-                  {mapsApiKey ? (
+                  {branch.embedUrl || mapsApiKey ? (
                     <iframe
                       title={`${branch.title} — ${branch.address}`}
-                      src={buildEmbedUrl(mapsApiKey, branch.embedQuery)}
+                      src={branch.embedUrl ?? buildEmbedUrl(mapsApiKey!, branch.embedQuery)}
                       className="w-full h-full min-h-[240px]"
                       style={{ border: 0 }}
                       loading="lazy"
