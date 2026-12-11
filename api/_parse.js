@@ -24,11 +24,14 @@ const BRAND_PREFIXES = [
   ['honor', 'Honor'],
   ['digma', 'Digma'],
   ['laptop', 'Microsoft'],
+  ['thinkpad', 'Lenovo'],
+  ['ideapad', 'Lenovo'],
+  ['макбук', 'Apple'],
 ];
 
 // Cyrillic letters that look Latin ("Lаptoр") break prefix matching.
 function latinize(s) {
-  return s.replace(/[аеорсхук]/g, (c) => ({ а: 'a', е: 'e', о: 'o', р: 'p', с: 'c', х: 'x', у: 'y', к: 'k' })[c]);
+  return s.replace(/^нр(?=[\s\d])/, 'hp').replace(/[аеорсхук]/g, (c) => ({ а: 'a', е: 'e', о: 'o', р: 'p', с: 'c', х: 'x', у: 'y', к: 'k' })[c]);
 }
 
 /** Strips the "**", "!" and "*" marks people put in front of names. */
@@ -40,9 +43,10 @@ export function cleanName(raw) {
 }
 
 export function parseBrand(name) {
-  const s = latinize(name.toLowerCase());
+  const raw = name.toLowerCase();
+  const s = latinize(raw);
   for (const [prefix, brand] of BRAND_PREFIXES) {
-    if (s.startsWith(prefix)) return brand;
+    if (s.startsWith(prefix) || raw.startsWith(prefix)) return brand;
   }
   return 'Другие';
 }
@@ -55,6 +59,7 @@ function normalizeCpu(s) {
     .replace(/\s1([3579])\s+(?=\d{1,2}\s*(?:th|gen))/g, ' i$1 ')
     .replace(/core\s*1([3579])(?!\d)/g, 'core i$1')
     .replace(/corei\s*([3579])/g, 'core i$1')
+    .replace(/\bci\s*([3579])(?!\d)/g, 'core i$1')
     .replace(/core\s+([3579])(?!\d)/g, 'core i$1')
     .replace(/core([3579])(?!\d)/g, 'core i$1');
 }
