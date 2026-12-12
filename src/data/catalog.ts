@@ -52,6 +52,14 @@ export function useCatalog(): LaptopProduct[] {
     if (started) return;
     started = true;
     void load();
+    // Keep an open page in step with MoySklad: reload every minute while the tab is
+    // visible, and right away when the visitor comes back to the tab.
+    window.setInterval(() => {
+      if (document.visibilityState === 'visible') void load();
+    }, 60_000);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') void load();
+    });
   }, []);
   return useSyncExternalStore(subscribe, () => current);
 }
