@@ -1,6 +1,7 @@
 import React from 'react';
 import { X } from 'lucide-react';
-import { formatSom, LaptopProduct } from '../data/laptops';
+import { fromPrice, LaptopProduct } from '../data/laptops';
+import { trData, useLang } from '../i18n';
 
 interface ComparisonSectionProps {
   selectedProducts: LaptopProduct[];
@@ -15,6 +16,7 @@ export function ComparisonSection({
   onToggleCompare,
   onSelectProduct,
 }: ComparisonSectionProps) {
+  const { t } = useLang();
   const displayProducts =
     selectedProducts.length > 0 ? selectedProducts : allProducts.slice(0, 3);
 
@@ -26,16 +28,23 @@ export function ComparisonSection({
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-7">
           <div>
             <p className="text-xs font-medium uppercase tracking-wider text-white/60">
-              Сравнение партий и моделей
+              {t('Сравнение партий и моделей', 'Compare models')}
             </p>
             <h2 className="font-display text-2xl sm:text-3xl font-bold text-white mt-1 tracking-tight text-balance">
-              Сопоставьте характеристики перед заказом
+              {t('Сопоставьте характеристики перед заказом', 'Compare specs before you order')}
             </h2>
           </div>
           <p className="text-xs text-white/60">
             {isCustomSelection
-              ? `Выбрано моделей: ${selectedProducts.length} из 3`
-              : 'Показаны 3 популярные позиции. Нажмите значок весов на карточке для сравнения.'}
+              ? t(
+                  `Выбрано моделей: ${selectedProducts.length} из 3`,
+                  `Models selected: ${selectedProducts.length} of 3`,
+                  `Тандалган моделдер: 3 ичинен ${selectedProducts.length}`
+                )
+              : t(
+                  'Показаны 3 популярные позиции. Нажмите значок весов на карточке для сравнения.',
+                  'Showing 3 popular models. Tap the compare icon on a product card to add it here.'
+                )}
           </p>
         </div>
 
@@ -44,7 +53,7 @@ export function ComparisonSection({
             <thead>
               <tr className="border-b border-white/15">
                 <th className="py-4 px-5 text-xs font-semibold uppercase tracking-wider text-white/60 w-44">
-                  Параметр
+                  {t('Параметр', 'Spec')}
                 </th>
                 {displayProducts.map((item) => (
                   <th key={item.id} className="py-4 px-5 align-top">
@@ -60,7 +69,7 @@ export function ComparisonSection({
                         <button
                           type="button"
                           onClick={() => onToggleCompare(item.id)}
-                          aria-label={`Убрать ${item.name} из сравнения`}
+                          aria-label={t(`Убрать ${item.name} из сравнения`, `Remove ${item.name} from comparison`, `${item.name} салыштыруудан алып салуу`)}
                           className="p-1 text-white/60 hover:text-white rounded"
                         >
                           <X className="w-4 h-4" />
@@ -68,7 +77,7 @@ export function ComparisonSection({
                       )}
                     </div>
                     <div className="font-mono-tabular text-sm font-semibold text-[#00FF19] mt-1">
-                      от {formatSom(item.basePrice)}
+                      {fromPrice(item.basePrice)}
                     </div>
                   </th>
                 ))}
@@ -76,18 +85,18 @@ export function ComparisonSection({
             </thead>
             <tbody className="divide-y divide-white/10 text-xs sm:text-sm">
               <tr>
-                <td className="py-3.5 px-5 text-white/60 font-medium">Бренд · Состояние</td>
+                <td className="py-3.5 px-5 text-white/60 font-medium">{t('Бренд · Состояние', 'Brand · Condition')}</td>
                 {displayProducts.map((item) => (
                   <td key={item.id} className="py-3.5 px-5 text-white">
-                    {item.brand} · {item.grade}
+                    {trData(item.brand)} · {trData(item.grade)}
                   </td>
                 ))}
               </tr>
               <tr>
-                <td className="py-3.5 px-5 text-white/60 font-medium">Процессор</td>
+                <td className="py-3.5 px-5 text-white/60 font-medium">{t('Процессор', 'Processor')}</td>
                 {displayProducts.map((item) => (
                   <td key={item.id} className="py-3.5 px-5 text-white">
-                    {item.cpu}
+                    {trData(item.cpu)}
                   </td>
                 ))}
               </tr>

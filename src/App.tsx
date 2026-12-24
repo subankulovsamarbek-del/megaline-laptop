@@ -14,6 +14,7 @@ import {
   CpuFamily,
   exportStockCsv,
   formatSom,
+  fromPrice,
   getWhatsAppUrl,
   GRADES,
   HERO_IMAGE,
@@ -21,12 +22,14 @@ import {
   LaptopBrand,
   LaptopGrade,
   LaptopProduct,
-  GIFT_ITEMS,
+  giftItems,
   PackagingOption,
+  productAlt,
   ScreenSizeGroup,
   WHATSAPP_DISPLAY,
 } from './data/laptops';
 import { distinct, useCatalog } from './data/catalog';
+import { Lang, LANGS, modelsWord, pcs, trData, useLang } from './i18n';
 import { ProductImage } from './components/ProductImage';
 import { ProductModal } from './components/ProductModal';
 import { CartDrawer, CartItem } from './components/CartDrawer';
@@ -41,7 +44,36 @@ const CART_STORAGE_KEY = 'megaline_wholesale_cart_v2';
 const COMPARE_STORAGE_KEY = 'megaline_compare_v2';
 const MEGALINE_LOGO = '/assets/megaline-logo.png';
 
+/** RU / KG / EN switch in the navigation bar. */
+function LangSwitch({ lang, onChange }: { lang: Lang; onChange: (lang: Lang) => void }) {
+  return (
+    <div
+      role="group"
+      aria-label={lang === 'en' ? 'Language' : lang === 'ky' ? 'Тил' : 'Язык'}
+      className="inline-flex items-center h-9 rounded-full border border-white/15 p-0.5 font-mono-tabular text-[12px]"
+    >
+      {LANGS.map(({ code, label, name }) => (
+        <button
+          key={code}
+          type="button"
+          lang={code}
+          title={name}
+          aria-label={name}
+          aria-pressed={lang === code}
+          onClick={() => onChange(code)}
+          className={`h-full px-2 sm:px-2.5 rounded-full font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+            lang === code ? 'bg-white text-black' : 'text-white/70 hover:text-primary'
+          }`}
+        >
+          {label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 export function App() {
+  const { lang, setLang, t } = useLang();
   // Live catalog from MoySklad (falls back to the demo list); filters are built from what is in it.
   const laptops = useCatalog();
   const brands = useMemo(() => distinct(laptops, (l) => l.brand), [laptops]);
@@ -267,14 +299,6 @@ export function App() {
     document.getElementById('catalog')?.scrollIntoView({ behavior: 'smooth' });
   };
 
-  const modelsWord = (n: number) => {
-    const mod10 = n % 10;
-    const mod100 = n % 100;
-    if (mod10 === 1 && mod100 !== 11) return 'модель';
-    if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) return 'модели';
-    return 'моделей';
-  };
-
   const selectClass =
     'w-full rounded-lg bg-black border border-white/20 text-white text-[15px] py-2 px-3 focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none cursor-pointer';
   const labelClass = 'block font-mono-tabular text-[12px] tracking-[0.6px] text-white/60 mb-1.5';
@@ -292,7 +316,7 @@ export function App() {
       {/* Floating glass navigation bar */}
       <header className="fixed top-4 left-0 right-0 z-40 px-4 md:px-8 pointer-events-none">
         <nav
-          aria-label="Основная навигация"
+          aria-label={t('Основная навигация', 'Main navigation')}
           className="pointer-events-auto max-w-[1360px] mx-auto glass-bar border border-white/15 rounded-full px-4 md:px-6 py-2.5 flex items-center justify-between gap-4"
         >
           <a
@@ -301,36 +325,38 @@ export function App() {
           >
             <img
               src={MEGALINE_LOGO}
-              alt="Логотип Megaline"
+              alt={t('Логотип Megaline', 'Megaline logo')}
               className="w-9 h-9 rounded-full object-cover border border-white/15 bg-black"
             />
-            <span className="font-display text-xl font-medium tracking-tight">MEGALINE</span>
+            <span className="hidden min-[400px]:inline font-display text-xl font-medium tracking-tight">MEGALINE</span>
           </a>
 
           <div className="hidden lg:flex items-center gap-5 font-display text-sm font-semibold tracking-[0.4px]">
             <a href="#catalog" className="text-white/80 hover:text-primary transition-colors">
-              Ноутбуки
+              {t('Ноутбуки', 'Laptops')}
             </a>
             <a href="#brands" className="text-white/80 hover:text-primary transition-colors">
-              Бренды
+              {t('Бренды', 'Brands')}
             </a>
             <a href="#gifts" className="text-white/80 hover:text-primary transition-colors">
-              Подарки
+              {t('Подарки', 'Gifts')}
             </a>
             <a href="#compare" className="text-white/80 hover:text-primary transition-colors">
-              Сравнение
+              {t('Сравнение', 'Compare')}
             </a>
             <a href="#locations" className="text-white/80 hover:text-primary transition-colors">
-              Адреса
+              {t('Адреса', 'Stores')}
             </a>
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
-            <button type="button" onClick={focusSearch} aria-label="Поиск ноутбуков" className={iconBtn}>
+            <LangSwitch lang={lang} onChange={setLang} />
+
+            <button type="button" onClick={focusSearch} aria-label={t('Поиск ноутбуков', 'Search laptops')} className={iconBtn}>
               <Search className="w-[18px] h-[18px]" />
             </button>
 
-            <a href="#compare" aria-label="Сравнить ноутбуки" className={iconBtn}>
+            <a href="#compare" aria-label={t('Сравнить ноутбуки', 'Compare laptops')} className={`${iconBtn} max-[399px]:hidden`}>
               <ArrowLeftRight className="w-[18px] h-[18px]" />
               {compareIds.length > 0 && (
                 <span className="absolute -top-1 -right-1 min-w-4 h-4 px-1 rounded-full bg-primary text-black font-mono-tabular text-[11px] flex items-center justify-center">
@@ -344,7 +370,7 @@ export function App() {
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Instagram Megaline"
-              className={`${iconBtn} hidden sm:inline-flex`}
+              className={`${iconBtn} max-sm:hidden`}
             >
               <Instagram className="w-[18px] h-[18px]" />
             </a>
@@ -352,7 +378,7 @@ export function App() {
             <button
               type="button"
               onClick={() => setCartOpen(true)}
-              aria-label="Корзина"
+              aria-label={t('Корзина', 'Cart')}
               className="inline-flex items-center justify-center gap-1.5 px-3.5 h-9 rounded-full bg-primary text-black font-display text-sm font-semibold transition-transform duration-150 hover:scale-[1.02] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
               <ShoppingBag className="w-[18px] h-[18px]" />
@@ -360,10 +386,12 @@ export function App() {
             </button>
 
             <a
-              href={getWhatsAppUrl('Здравствуйте, Megaline! Помогите подобрать ноутбук.')}
+              href={getWhatsAppUrl(
+                t('Здравствуйте, Megaline! Помогите подобрать ноутбук.', 'Hello, Megaline! Please help me choose a laptop.')
+              )}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="Написать в WhatsApp"
+              aria-label={t('Написать в WhatsApp', 'Message us on WhatsApp')}
               className="hidden sm:inline-flex items-center justify-center gap-1.5 px-3.5 h-9 rounded-full border border-white/25 text-white font-display text-sm font-semibold hover:border-primary hover:text-primary transition-colors"
             >
               <WhatsAppIcon className="w-4 h-4" />
@@ -382,21 +410,23 @@ export function App() {
           <div className="max-w-[1360px] w-full mx-auto flex-1 flex flex-col items-center justify-center text-center gap-8">
             <div className="flex flex-col items-center gap-4 max-w-4xl">
               <span className="font-mono-tabular text-[12px] tracking-[0.2em] text-primary uppercase">
-                Megaline • Опт и розница • Кыргызстан
+                {t('Megaline • Опт и розница • Кыргызстан', 'Megaline • Wholesale and retail • Kyrgyzstan')}
               </span>
               <h1 className="font-display font-bold text-white text-balance text-[32px] leading-[36px] tracking-[-0.6px] md:text-[72px] md:leading-[76px] md:tracking-[-1.8px]">
-                Каталог новых и привозных ноутбуков
+                {t('Каталог новых и привозных ноутбуков', 'New and imported laptops in stock')}
               </h1>
               <p className="text-lg leading-7 text-white/75 max-w-prose text-pretty">
-                HP, Dell, Lenovo, Apple и Microsoft в наличии. К каждому ноутбуку в подарок сумка,
-                коврик и мышка. От 5 шт. — кэшбэк 3%, от 10 шт. — 5%.
+                {t(
+                  'HP, Dell, Lenovo, Apple и Microsoft в наличии. К каждому ноутбуку в подарок сумка, коврик и мышка. От 5 шт. — кэшбэк 3%, от 10 шт. — 5%.',
+                  'HP, Dell, Lenovo, Apple and Microsoft in stock. Every laptop comes with a free bag, mouse pad and mouse. 3% cashback from 5 pcs, 5% from 10 pcs.'
+                )}
               </p>
               <div className="flex flex-wrap items-center justify-center gap-4 pt-2">
                 <a
                   href="#catalog"
                   className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-primary text-black font-display text-sm font-semibold tracking-[0.4px] transition-transform duration-150 hover:scale-[1.02] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 >
-                  <span>Смотреть каталог</span>
+                  <span>{t('Смотреть каталог', 'View catalog')}</span>
                   <ArrowRight className="w-4 h-4" />
                 </a>
                 <button
@@ -405,7 +435,7 @@ export function App() {
                   className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-black text-white border border-white/30 font-display text-sm font-semibold tracking-[0.4px] transition-colors duration-150 hover:border-white hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
                 >
                   <Download className="w-4 h-4" />
-                  <span>Скачать прайс</span>
+                  <span>{t('Скачать прайс', 'Download price list')}</span>
                 </button>
               </div>
             </div>
@@ -419,7 +449,7 @@ export function App() {
                 <div className="relative aspect-[16/9] w-full bg-black">
                   <ProductImage
                     src={HERO_IMAGE}
-                    alt="Коллекция ноутбуков Megaline"
+                    alt={t('Коллекция ноутбуков Megaline', 'Megaline laptop collection')}
                     title="Megaline"
                     className="absolute inset-0 w-full h-full object-cover"
                   />
@@ -428,21 +458,21 @@ export function App() {
                 <div className="flex flex-wrap items-center justify-between gap-4 px-6 py-3 border-t border-white/10 bg-black text-left">
                   <div className="flex items-center gap-6">
                     <div>
-                      <span className="block font-mono-tabular text-[12px] text-white/60">КЭШБЭК</span>
+                      <span className="block font-mono-tabular text-[12px] text-white/60">{t('КЭШБЭК', 'CASHBACK')}</span>
                       <span className="font-mono-tabular text-sm font-bold text-white">
-                        3% от 5 шт. • 5% от 10 шт.
+                        {t('3% от 5 шт. • 5% от 10 шт.', '3% from 5 pcs • 5% from 10 pcs')}
                       </span>
                     </div>
                     <div className="hidden sm:block">
-                      <span className="block font-mono-tabular text-[12px] text-white/60">В ПОДАРОК</span>
+                      <span className="block font-mono-tabular text-[12px] text-white/60">{t('В ПОДАРОК', 'FREE GIFTS')}</span>
                       <span className="font-mono-tabular text-sm font-bold text-white">
-                        Сумка • коврик • мышка
+                        {t('Сумка • коврик • мышка', 'Bag • mouse pad • mouse')}
                       </span>
                     </div>
                     <div className="hidden md:block">
-                      <span className="block font-mono-tabular text-[12px] text-white/60">ДОСТАВКА ПО КР</span>
+                      <span className="block font-mono-tabular text-[12px] text-white/60">{t('ДОСТАВКА ПО КР', 'DELIVERY IN KYRGYZSTAN')}</span>
                       <span className="font-mono-tabular text-sm font-bold text-primary">
-                        0 СОМ ОТ 50 000
+                        {t('0 СОМ ОТ 50 000', 'FREE FROM 50,000 SOM')}
                       </span>
                     </div>
                   </div>
@@ -451,7 +481,7 @@ export function App() {
                       {laptops.length} {modelsWord(laptops.length)}
                     </span>
                     <span className="px-3 py-1 rounded-full border border-white/20 text-white font-mono-tabular text-[12px]">
-                      {totalWarehouseStock} шт. на складе
+                      {totalWarehouseStock} {t('шт. на складе', 'pcs in stock')}
                     </span>
                   </div>
                 </div>
@@ -461,19 +491,22 @@ export function App() {
         </section>
 
         {/* Brands showcase (built from what is in stock) */}
-        <section id="brands" aria-label="Бренды ноутбуков" className="py-16 px-4 md:px-8 border-t border-white/10 bg-black">
+        <section id="brands" aria-label={t('Бренды ноутбуков', 'Laptop brands')} className="py-16 px-4 md:px-8 border-t border-white/10 bg-black">
           <div className="max-w-[1360px] mx-auto">
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
               <div>
                 <span className="font-mono-tabular text-[12px] tracking-[0.2em] text-primary uppercase">
-                  Под каждую задачу
+                  {t('Под каждую задачу', 'For every task')}
                 </span>
                 <h2 className="font-display font-semibold text-[26px] leading-8 md:text-4xl md:leading-[42px] tracking-[-0.6px] text-white mt-2">
-                  Бренды в наличии
+                  {t('Бренды в наличии', 'Brands in stock')}
                 </h2>
               </div>
               <p className="text-[15px] leading-6 text-white/70 max-w-md">
-                В нашем каталоге — только ноутбуки: проверенные, протестированные и готовые к работе.
+                {t(
+                  'В нашем каталоге — только ноутбуки: проверенные, протестированные и готовые к работе.',
+                  'We sell laptops only: checked, tested and ready to work.'
+                )}
               </p>
             </div>
 
@@ -487,16 +520,17 @@ export function App() {
                 >
                   <div>
                     <span className="font-mono-tabular text-[12px] text-primary uppercase">
-                      {b.models} {modelsWord(b.models)} • {b.units} шт.
+                      {b.models} {modelsWord(b.models)} • {b.units} {pcs()}
                     </span>
-                    <h3 className="font-display text-xl font-medium text-white mt-1">{b.brand}</h3>
+                    <h3 className="font-display text-xl font-medium text-white mt-1">{trData(b.brand)}</h3>
                     <p className="text-[15px] leading-6 text-white/75 mt-2 text-balance">
-                      {b.cpus.join(' · ')}
-                      {Number.isFinite(b.minPrice) ? ` · от ${formatSom(b.minPrice)}` : ''}
+                      {b.cpus.map(trData).join(' · ')}
+                      {Number.isFinite(b.minPrice) ? ` · ${fromPrice(b.minPrice)}` : ''}
                     </p>
                   </div>
                   <span className="font-mono-tabular text-[12px] text-white/60 flex items-center gap-1">
-                    Выбрать {b.brand} <ArrowRight className="w-4 h-4" />
+                    {t(`Выбрать ${trData(b.brand)}`, `Choose ${trData(b.brand)}`, `${trData(b.brand)} тандоо`)}{' '}
+                    <ArrowRight className="w-4 h-4" />
                   </span>
                 </button>
               ))}
@@ -510,10 +544,10 @@ export function App() {
             <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8">
               <div>
                 <span className="font-mono-tabular text-[12px] tracking-[0.2em] text-primary uppercase">
-                  В наличии сейчас
+                  {t('В наличии сейчас', 'In stock now')}
                 </span>
                 <h2 className="font-display font-bold text-[30px] leading-[34px] md:text-[56px] md:leading-[62px] tracking-[-1.2px] text-white mt-2">
-                  Соберите свой заказ
+                  {t('Соберите свой заказ', 'Build your order')}
                 </h2>
               </div>
 
@@ -524,8 +558,8 @@ export function App() {
                   type="search"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Поиск: модель, Core i5, MacBook, 16/512..."
-                  aria-label="Поиск ноутбуков"
+                  placeholder={t('Поиск: модель, Core i5, MacBook, 16/512...', 'Search: model, Core i5, MacBook, 16/512...')}
+                  aria-label={t('Поиск ноутбуков', 'Search laptops')}
                   className="w-full pl-11 pr-4 py-3 rounded-full bg-black border border-white/20 text-white placeholder:text-white/40 text-[15px] focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
                 />
               </div>
@@ -547,7 +581,7 @@ export function App() {
                         : 'bg-black text-white border border-white/20 hover:border-primary'
                     }`}
                   >
-                    {brand ?? 'Все ноутбуки'}
+                    {brand === null ? t('Все ноутбуки', 'All laptops') : trData(brand)}
                   </button>
                 );
               })}
@@ -557,63 +591,63 @@ export function App() {
             <div className="rounded-2xl border border-white/15 bg-black p-4 md:p-6 mb-8">
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 items-end">
                 <div>
-                  <label htmlFor="filter-grade" className={labelClass}>Состояние</label>
+                  <label htmlFor="filter-grade" className={labelClass}>{t('Состояние', 'Condition')}</label>
                   <select
                     id="filter-grade"
                     value={selectedGrades[0] ?? ''}
                     onChange={(e) => setSelectedGrades(e.target.value ? [e.target.value as LaptopGrade] : [])}
                     className={selectClass}
                   >
-                    <option value="">Любое</option>
+                    <option value="">{t('Любое', 'Any')}</option>
                     {GRADES.map((g) => (
-                      <option key={g} value={g}>{g}</option>
+                      <option key={g} value={g}>{trData(g)}</option>
                     ))}
                   </select>
                 </div>
                 <div>
-                  <label htmlFor="filter-cpu" className={labelClass}>Процессор</label>
+                  <label htmlFor="filter-cpu" className={labelClass}>{t('Процессор', 'Processor')}</label>
                   <select
                     id="filter-cpu"
                     value={selectedCpus[0] ?? ''}
                     onChange={(e) => setSelectedCpus(e.target.value ? [e.target.value as CpuFamily] : [])}
                     className={selectClass}
                   >
-                    <option value="">Все CPU</option>
+                    <option value="">{t('Все CPU', 'All CPUs')}</option>
                     {cpuFamilies.map((c) => (
-                      <option key={c} value={c}>{c}</option>
+                      <option key={c} value={c}>{trData(c)}</option>
                     ))}
                   </select>
                 </div>
                 <div>
-                  <label htmlFor="filter-screen" className={labelClass}>Диагональ</label>
+                  <label htmlFor="filter-screen" className={labelClass}>{t('Диагональ', 'Screen size')}</label>
                   <select
                     id="filter-screen"
                     value={selectedScreens[0] ?? ''}
                     onChange={(e) => setSelectedScreens(e.target.value ? [e.target.value as ScreenSizeGroup] : [])}
                     className={selectClass}
                   >
-                    <option value="">Все экраны</option>
+                    <option value="">{t('Все экраны', 'All screens')}</option>
                     {screenSizes.map((s) => (
-                      <option key={s} value={s}>{s}</option>
+                      <option key={s} value={s}>{trData(s)}</option>
                     ))}
                   </select>
                 </div>
                 <div>
-                  <label htmlFor="filter-sort" className={labelClass}>Сортировка</label>
+                  <label htmlFor="filter-sort" className={labelClass}>{t('Сортировка', 'Sort by')}</label>
                   <select
                     id="filter-sort"
                     value={sortBy}
                     onChange={(e) => setSortBy(e.target.value as SortOption)}
                     className={selectClass}
                   >
-                    <option value="popular">По популярности</option>
-                    <option value="price-asc">Сначала дешевле</option>
-                    <option value="price-desc">Сначала дороже</option>
-                    <option value="stock-desc">Больше в наличии</option>
+                    <option value="popular">{t('По популярности', 'Most popular')}</option>
+                    <option value="price-asc">{t('Сначала дешевле', 'Price: low to high')}</option>
+                    <option value="price-desc">{t('Сначала дороже', 'Price: high to low')}</option>
+                    <option value="stock-desc">{t('Больше в наличии', 'Most in stock')}</option>
                   </select>
                 </div>
                 <div>
-                  <span className={labelClass}>Вид</span>
+                  <span className={labelClass}>{t('Вид', 'View')}</span>
                   <div className="grid grid-cols-2 gap-1 rounded-full border border-white/20 p-0.5">
                     <button
                       type="button"
@@ -624,7 +658,7 @@ export function App() {
                       }`}
                     >
                       <LayoutGrid className="w-3.5 h-3.5" />
-                      Сетка
+                      {t('Сетка', 'Grid')}
                     </button>
                     <button
                       type="button"
@@ -635,7 +669,7 @@ export function App() {
                       }`}
                     >
                       <List className="w-3.5 h-3.5" />
-                      Прайс
+                      {t('Прайс', 'List')}
                     </button>
                   </div>
                 </div>
@@ -643,7 +677,11 @@ export function App() {
 
               <div className="flex flex-wrap items-center justify-between gap-4 mt-4 pt-4 border-t border-white/10">
                 <p className="font-mono-tabular text-[12px] text-white/70">
-                  Показано: {filteredLaptops.length} из {laptops.length} · цена за ноутбук, сумка, коврик и мышка в подарок
+                  {t(
+                    `Показано: ${filteredLaptops.length} из ${laptops.length} · цена за ноутбук, сумка, коврик и мышка в подарок`,
+                    `Showing ${filteredLaptops.length} of ${laptops.length} · price per laptop, free bag, mouse pad and mouse`,
+                    `${laptops.length} ичинен ${filteredLaptops.length} көрсөтүлдү · баасы бир ноутбук үчүн, сумка, коврик жана мышка белекке`
+                  )}
                 </p>
                 {activeFilterCount > 0 && (
                   <button
@@ -651,7 +689,7 @@ export function App() {
                     onClick={handleResetFilters}
                     className="font-mono-tabular text-[12px] text-primary hover:underline"
                   >
-                    Сбросить фильтры
+                    {t('Сбросить фильтры', 'Reset filters')}
                   </button>
                 )}
               </div>
@@ -659,16 +697,19 @@ export function App() {
 
             {filteredLaptops.length === 0 ? (
               <div className="rounded-2xl border border-white/15 p-12 text-center flex flex-col items-center gap-4">
-                <h3 className="font-display text-2xl font-semibold text-white">Подходящих моделей не найдено</h3>
+                <h3 className="font-display text-2xl font-semibold text-white">{t('Подходящих моделей не найдено', 'No matching laptops found')}</h3>
                 <p className="text-[15px] text-white/70 max-w-md">
-                  Попробуйте смягчить фильтры по процессору, диагонали или бренду.
+                  {t(
+                    'Попробуйте смягчить фильтры по процессору, диагонали или бренду.',
+                    'Try loosening the processor, screen size or brand filters.'
+                  )}
                 </p>
                 <button
                   type="button"
                   onClick={handleResetFilters}
                   className="px-6 py-2.5 rounded-full bg-primary text-black font-display text-sm font-semibold"
                 >
-                  Сбросить фильтры
+                  {t('Сбросить фильтры', 'Reset filters')}
                 </button>
               </div>
             ) : viewMode === 'grid' ? (
@@ -687,7 +728,7 @@ export function App() {
                         <header className="flex items-start justify-between gap-3">
                           <div>
                             <span className="font-mono-tabular text-[12px] text-primary uppercase tracking-wider">
-                              {laptop.brand} • {laptop.grade}
+                              {trData(laptop.brand)} • {trData(laptop.grade)}
                             </span>
                             <h3 className="mt-1">
                               <button
@@ -702,12 +743,16 @@ export function App() {
                           <div className="flex items-center gap-1.5 shrink-0">
                             <a
                               href={getWhatsAppUrl(
-                                `Здравствуйте! Интересует ноутбук ${laptop.name} (${laptop.sku}, ${formatSom(laptop.basePrice)}) в Megaline.`
+                                t(
+                                  `Здравствуйте! Интересует ноутбук ${laptop.name} (${laptop.sku}, ${formatSom(laptop.basePrice)}) в Megaline.`,
+                                  `Hello! I'm interested in the ${laptop.name} laptop (${laptop.sku}, ${formatSom(laptop.basePrice)}) at Megaline.`,
+                                  `Саламатсызбы! Megaline’дагы ${laptop.name} ноутбугу кызыктырат (${laptop.sku}, ${formatSom(laptop.basePrice)}).`
+                                )
                               )}
                               target="_blank"
                               rel="noopener noreferrer"
-                              aria-label={`Написать в WhatsApp по ${laptop.name}`}
-                              title={`Написать в WhatsApp (${WHATSAPP_DISPLAY})`}
+                              aria-label={t(`Написать в WhatsApp по ${laptop.name}`, `Ask about ${laptop.name} on WhatsApp`, `${laptop.name} боюнча WhatsApp’ка жазуу`)}
+                              title={t(`Написать в WhatsApp (${WHATSAPP_DISPLAY})`, `Message us on WhatsApp (${WHATSAPP_DISPLAY})`, `WhatsApp’ка жазуу (${WHATSAPP_DISPLAY})`)}
                               className="inline-flex items-center justify-center w-8 h-8 rounded-full border border-white/15 text-white/70 hover:border-[#25D366] hover:text-[#25D366] transition-colors"
                             >
                               <WhatsAppIcon className="w-4 h-4" />
@@ -715,8 +760,8 @@ export function App() {
                             <button
                               type="button"
                               onClick={() => handleToggleCompare(laptop.id)}
-                              aria-label={`Сравнить: ${laptop.name}`}
-                              title={isCompared ? 'Убрать из сравнения' : 'Сравнить'}
+                              aria-label={t(`Сравнить: ${laptop.name}`, `Compare: ${laptop.name}`, `Салыштыруу: ${laptop.name}`)}
+                              title={isCompared ? t('Убрать из сравнения', 'Remove from comparison') : t('Сравнить', 'Compare')}
                               className={`inline-flex items-center justify-center w-8 h-8 rounded-full border transition-colors duration-150 ${
                                 isCompared
                                   ? 'border-primary bg-primary text-black'
@@ -735,21 +780,21 @@ export function App() {
                         >
                           <ProductImage
                             src={laptop.image}
-                            alt={laptop.imageAlt}
+                            alt={productAlt(laptop)}
                             title={laptop.name}
                             className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
                           />
                           {laptop.sampleImage && (
                             <span className="absolute bottom-2 left-2 rounded-full bg-black/70 border border-white/15 px-2 py-0.5 font-mono-tabular text-[10px] text-white/80">
-                              Фото для примера
+                              {t('Фото для примера', 'Sample photo')}
                             </span>
                           )}
                         </button>
 
                         <div className="space-y-1.5">
-                          <p className="font-mono-tabular text-[12px] text-white/80">{laptop.shortSpec}</p>
+                          <p className="font-mono-tabular text-[12px] text-white/80">{trData(laptop.shortSpec)}</p>
                           <p className="font-mono-tabular text-[12px] text-primary">
-                            В НАЛИЧИИ: {laptop.stockQty} ШТ.
+                            {t(`В НАЛИЧИИ: ${laptop.stockQty} ШТ.`, `IN STOCK: ${laptop.stockQty} PCS`, `КАМПАДА: ${laptop.stockQty} ДААНА`)}
                           </p>
                         </div>
                       </div>
@@ -760,7 +805,7 @@ export function App() {
                             {formatSom(laptop.basePrice)}
                           </span>
                           <span className="font-mono-tabular text-[12px] text-white/60 text-right">
-                            {laptop.configs[0]?.label}
+                            {trData(laptop.configs[0]?.label ?? '')}
                           </span>
                         </div>
 
@@ -775,16 +820,16 @@ export function App() {
                             {isAdded1 ? (
                               <>
                                 <Check className="w-4 h-4" />
-                                +1 в заказе
+                                {t('+1 в заказе', '+1 added')}
                               </>
                             ) : (
-                              'В заказ'
+                              t('В заказ', 'Add to order')
                             )}
                           </button>
                           <button
                             type="button"
                             onClick={() => handleAddToCart(laptop, laptop.configs[0]?.id, 'gift-kit', false, 5)}
-                            title="Добавить 5 шт. (кэшбэк 3%)"
+                            title={t('Добавить 5 шт. (кэшбэк 3%)', 'Add 5 pcs (3% cashback)')}
                             className={`px-3.5 py-2.5 rounded-full border font-mono-tabular text-sm font-bold transition-colors ${
                               isAdded5
                                 ? 'border-primary bg-primary text-black'
@@ -798,7 +843,7 @@ export function App() {
                             onClick={() => setActiveProduct(laptop)}
                             className="px-4 py-2.5 rounded-full border border-white/25 text-white font-display text-sm font-semibold hover:border-white transition-colors"
                           >
-                            Обзор
+                            {t('Обзор', 'Details')}
                           </button>
                         </footer>
                       </div>
@@ -812,11 +857,11 @@ export function App() {
                   <thead>
                     <tr className="border-b border-white/15 font-mono-tabular text-[12px] uppercase text-white/50">
                       <th className="py-3.5 px-4 font-normal">SKU</th>
-                      <th className="py-3.5 px-4 font-normal">Модель и характеристики</th>
-                      <th className="py-3.5 px-4 font-normal">Состояние</th>
-                      <th className="py-3.5 px-4 font-normal">Наличие</th>
-                      <th className="py-3.5 px-4 font-normal">Цена</th>
-                      <th className="py-3.5 px-4 font-normal text-right">Быстрый заказ</th>
+                      <th className="py-3.5 px-4 font-normal">{t('Модель и характеристики', 'Model and specs')}</th>
+                      <th className="py-3.5 px-4 font-normal">{t('Состояние', 'Condition')}</th>
+                      <th className="py-3.5 px-4 font-normal">{t('Наличие', 'Stock')}</th>
+                      <th className="py-3.5 px-4 font-normal">{t('Цена', 'Price')}</th>
+                      <th className="py-3.5 px-4 font-normal text-right">{t('Быстрый заказ', 'Quick order')}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-white/10 text-xs">
@@ -835,12 +880,12 @@ export function App() {
                               {laptop.name}
                             </button>
                             <div className="font-mono-tabular text-[11px] text-white/60 mt-0.5">
-                              {[laptop.shortSpec, laptop.configs[0]?.label].filter(Boolean).join(' · ')}
+                              {[laptop.shortSpec, laptop.configs[0]?.label].filter(Boolean).map((s) => trData(s as string)).join(' · ')}
                             </div>
                           </td>
-                          <td className="py-3.5 px-4 text-white">{laptop.grade}</td>
+                          <td className="py-3.5 px-4 text-white">{trData(laptop.grade)}</td>
                           <td className="py-3.5 px-4 font-mono-tabular font-bold text-primary whitespace-nowrap">
-                            {laptop.stockQty} шт.
+                            {laptop.stockQty} {pcs()}
                           </td>
                           <td className="py-3.5 px-4 font-mono-tabular font-bold text-sm text-white whitespace-nowrap">
                             {formatSom(laptop.basePrice)}
@@ -867,11 +912,15 @@ export function App() {
                               </button>
                               <a
                                 href={getWhatsAppUrl(
-                                  `Здравствуйте! Интересует ноутбук ${laptop.name} (${laptop.sku}, ${formatSom(laptop.basePrice)}) в Megaline.`
+                                  t(
+                                    `Здравствуйте! Интересует ноутбук ${laptop.name} (${laptop.sku}, ${formatSom(laptop.basePrice)}) в Megaline.`,
+                                    `Hello! I'm interested in the ${laptop.name} laptop (${laptop.sku}, ${formatSom(laptop.basePrice)}) at Megaline.`,
+                                    `Саламатсызбы! Megaline’дагы ${laptop.name} ноутбугу кызыктырат (${laptop.sku}, ${formatSom(laptop.basePrice)}).`
+                                  )
                                 )}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                aria-label={`Написать в WhatsApp по ${laptop.name}`}
+                                aria-label={t(`Написать в WhatsApp по ${laptop.name}`, `Ask about ${laptop.name} on WhatsApp`, `${laptop.name} боюнча WhatsApp’ка жазуу`)}
                                 className="w-8 h-7 rounded-full border border-white/20 text-white/70 hover:border-[#25D366] hover:text-[#25D366] inline-flex items-center justify-center transition-colors"
                               >
                                 <WhatsAppIcon className="w-3.5 h-3.5" />
@@ -894,27 +943,30 @@ export function App() {
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
               <div>
                 <span className="font-mono-tabular text-[12px] tracking-[0.2em] text-primary uppercase">
-                  Комплектация и условия
+                  {t('Комплектация и условия', 'What’s included and terms')}
                 </span>
                 <h2 className="font-display font-semibold text-[26px] leading-8 md:text-4xl md:leading-[42px] tracking-[-0.6px] text-white mt-2">
-                  3 подарка к каждому ноутбуку
+                  {t('3 подарка к каждому ноутбуку', '3 free gifts with every laptop')}
                 </h2>
               </div>
               <p className="text-[15px] leading-6 text-white/70 max-w-md">
-                Скидок нет — вместо них кэшбэк: от 5 шт. в заказе 3%, от 10 шт. 5%.
+                {t(
+                  'Скидок нет — вместо них кэшбэк: от 5 шт. в заказе 3%, от 10 шт. 5%.',
+                  'No discounts — you get cashback instead: 3% for 5+ pcs in an order, 5% for 10+ pcs.'
+                )}
               </p>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-              {GIFT_ITEMS.map((gift, idx) => (
+              {giftItems().map((gift, idx) => (
                 <div key={gift} className="rounded-2xl border border-white/15 p-6">
-                  <span className="font-mono-tabular text-[12px] text-primary">0{idx + 1} • В ПОДАРОК</span>
+                  <span className="font-mono-tabular text-[12px] text-primary">0{idx + 1} • {t('В ПОДАРОК', 'FREE GIFT')}</span>
                   <h3 className="font-display text-xl font-medium text-white mt-1">{gift}</h3>
                 </div>
               ))}
               <div className="rounded-2xl border border-primary p-6">
-                <span className="font-mono-tabular text-[12px] text-primary">ДОСТАВКА ПО КР</span>
-                <h3 className="font-display text-xl font-medium text-white mt-1">Бесплатно от 50 000 сом</h3>
+                <span className="font-mono-tabular text-[12px] text-primary">{t('ДОСТАВКА ПО КР', 'DELIVERY IN KYRGYZSTAN')}</span>
+                <h3 className="font-display text-xl font-medium text-white mt-1">{t('Бесплатно от 50 000 сом', 'Free from 50,000 som')}</h3>
               </div>
             </div>
           </div>
@@ -936,22 +988,27 @@ export function App() {
           <div className="flex items-center gap-3">
             <img
               src={MEGALINE_LOGO}
-              alt="Логотип Megaline"
+              alt={t('Логотип Megaline', 'Megaline logo')}
               className="w-9 h-9 rounded-full object-cover border border-white/15 bg-black"
             />
             <div>
               <span className="block font-display text-xl font-medium text-white">MEGALINE</span>
               <span className="font-mono-tabular text-[12px] text-white/60">
-                Бишкек: ТЦ «Берекет Гранд», № 127 • Ош: ул. Масалиева, 46а
+                {t(
+                  'Бишкек: ТЦ «Берекет Гранд», № 127 • Ош: ул. Масалиева, 46а',
+                  'Bishkek: Bereket Grand mall, No. 127 • Osh: 46a Masaliev St.'
+                )}
               </span>
             </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-6 font-mono-tabular text-[12px]">
-            <span className="text-white/70">Кэшбэк 3% / 5%</span>
-            <span className="text-white/70">Доставка 0 сом от 50 000</span>
+            <span className="text-white/70">{t('Кэшбэк 3% / 5%', 'Cashback 3% / 5%')}</span>
+            <span className="text-white/70">{t('Доставка 0 сом от 50 000', 'Free delivery from 50,000 som')}</span>
             <a
-              href={getWhatsAppUrl('Здравствуйте! Хочу уточнить наличие ноутбуков в Megaline.')}
+              href={getWhatsAppUrl(
+                t('Здравствуйте! Хочу уточнить наличие ноутбуков в Megaline.', 'Hello! I’d like to check which laptops Megaline has in stock.')
+              )}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 text-primary hover:underline"

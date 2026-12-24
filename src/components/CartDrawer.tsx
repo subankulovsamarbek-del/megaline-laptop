@@ -16,9 +16,11 @@ import {
   INSTAGRAM_URL,
   PACKAGING_OPTIONS,
   PackagingOption,
+  productAlt,
   WHATSAPP_DISPLAY,
 } from '../data/laptops';
 import { useCatalog } from '../data/catalog';
+import { pcs, trData, useLang } from '../i18n';
 import { ProductImage } from './ProductImage';
 import { WhatsAppIcon } from './WhatsAppIcon';
 
@@ -63,6 +65,7 @@ export function CartDrawer({
   onRemoveItem,
   onClearCart,
 }: CartDrawerProps) {
+  const { lang, t } = useLang();
   const laptops = useCatalog();
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [customerName, setCustomerName] = useState('');
@@ -122,7 +125,12 @@ export function CartDrawer({
   const handleSubmitOrder = (e: React.FormEvent) => {
     e.preventDefault();
     if (!customerName.trim() || !phone.trim() || !address.trim()) {
-      setFormError('Пожалуйста, заполните имя/компанию, телефон и адрес доставки.');
+      setFormError(
+        t(
+          'Пожалуйста, заполните имя/компанию, телефон и адрес доставки.',
+          'Please fill in your name/company, phone and delivery address.'
+        )
+      );
       return;
     }
     setFormError(null);
@@ -140,8 +148,8 @@ export function CartDrawer({
       cashback: cashbackAmount,
       itemsSummary: resolvedItems.map((entry) => ({
         name: entry.product.name,
-        configLabel: `${entry.config.label} · ${entry.pkg.label}${
-          entry.engraving ? ' · RU/EN гравировка' : ''
+        configLabel: `${trData(entry.config.label)} · ${entry.pkg.label}${
+          entry.engraving ? t(' · RU/EN гравировка', ' · RU/EN engraving') : ''
         }`,
         quantity: entry.quantity,
         lineTotal: entry.lineTotal,
@@ -162,7 +170,7 @@ export function CartDrawer({
       className="fixed inset-0 z-50 flex justify-end bg-black/40"
       role="dialog"
       aria-modal="true"
-      aria-label="Заказ Megaline"
+      aria-label={t('Заказ Megaline', 'Megaline order')}
       onClick={handleResetAndClose}
     >
       <aside
@@ -174,13 +182,14 @@ export function CartDrawer({
           <div className="flex items-center gap-2.5">
             <ShoppingBag className="w-5 h-5 text-white" />
             <h2 className="font-display text-xl font-bold text-white">
-              Ваш заказ{totalUnits > 0 ? ` (${totalUnits} шт.)` : ''}
+              {t('Ваш заказ', 'Your order')}
+              {totalUnits > 0 ? ` (${totalUnits} ${pcs()})` : ''}
             </h2>
           </div>
           <button
             type="button"
             onClick={handleResetAndClose}
-            aria-label="Закрыть заказ"
+            aria-label={t('Закрыть заказ', 'Close order')}
             className="w-9 h-9 rounded-lg hover:bg-white/10 text-white flex items-center justify-center transition-colors"
           >
             <X className="w-5 h-5" />
@@ -192,21 +201,45 @@ export function CartDrawer({
           <div className="px-6 py-3 bg-white/5 border-b border-white/15 text-xs">
             {totalUnits < 5 ? (
               <div className="text-white/75">
-                Добавьте ещё{' '}
-                <span className="font-mono-tabular font-semibold text-white">
-                  {unitsToTier5} шт.
-                </span>{' '}
-                любых моделей для кэшбэка <span className="font-semibold text-[#00FF19]">3%</span> (от 10 шт. —{' '}
-                <span className="font-semibold text-[#00FF19]">5%</span>).
+                {lang === 'ky' ? (
+                  <>
+                    <span className="font-semibold text-[#00FF19]">3%</span> кэшбэк үчүн каалаган моделден дагы{' '}
+                    <span className="font-mono-tabular font-semibold text-white">{unitsToTier5} даана</span> кошуңуз
+                    (10 даанадан — <span className="font-semibold text-[#00FF19]">5%</span>).
+                  </>
+                ) : (
+                  <>
+                    {t('Добавьте ещё', 'Add')}{' '}
+                    <span className="font-mono-tabular font-semibold text-white">
+                      {unitsToTier5} {pcs()}
+                    </span>{' '}
+                    {t('любых моделей для кэшбэка', 'more of any model for')}{' '}
+                    <span className="font-semibold text-[#00FF19]">3%</span>{' '}
+                    {t('(от 10 шт. —', 'cashback (from 10 pcs —')}{' '}
+                    <span className="font-semibold text-[#00FF19]">5%</span>).
+                  </>
+                )}
               </div>
             ) : totalUnits < 10 ? (
               <div className="text-[#00FF19] font-medium">
-                От 5 шт.: кэшбэк 3% · Ещё{' '}
-                <span className="font-mono-tabular font-semibold">{unitsToTier10} шт.</span> до кэшбэка 5%.
+                {lang === 'ky' ? (
+                  <>
+                    5 даанадан: 3% кэшбэк · 5% кэшбэкке дагы{' '}
+                    <span className="font-mono-tabular font-semibold">{unitsToTier10} даана</span> калды.
+                  </>
+                ) : (
+                  <>
+                    {t('От 5 шт.: кэшбэк 3% · Ещё', 'From 5 pcs: 3% cashback · Add')}{' '}
+                    <span className="font-mono-tabular font-semibold">
+                      {unitsToTier10} {pcs()}
+                    </span>{' '}
+                    {t('до кэшбэка 5%.', 'more for 5% cashback.')}
+                  </>
+                )}
               </div>
             ) : (
               <div className="text-[#00FF19] font-semibold">
-                От 10 шт.: максимальный кэшбэк 5%.
+                {t('От 10 шт.: максимальный кэшбэк 5%.', 'From 10 pcs: maximum 5% cashback.', '10 даанадан: эң жогорку кэшбэк 5%.')}
               </div>
             )}
           </div>
@@ -220,43 +253,50 @@ export function CartDrawer({
                 <CheckCircle2 className="w-5 h-5 shrink-0 mt-0.5 text-[#00FF19]" />
                 <div>
                   <div className="font-display font-bold text-base">
-                    Заявка {confirmedOrder.orderNumber} принята
+                    {t(
+                      `Заявка ${confirmedOrder.orderNumber} принята`,
+                      `Order request ${confirmedOrder.orderNumber} received`,
+                      `${confirmedOrder.orderNumber} өтүнмөсү кабыл алынды`
+                    )}
                   </div>
                   <p className="text-xs text-white/70 mt-1 leading-relaxed">
-                    Менеджер Megaline свяжется по номеру {confirmedOrder.phone} для подтверждения
-                    наличия ({confirmedOrder.totalUnits} шт.) и времени отгрузки.
+                    {t(
+                      `Менеджер Megaline свяжется по номеру ${confirmedOrder.phone} для подтверждения наличия (${confirmedOrder.totalUnits} шт.) и времени отгрузки.`,
+                      `A Megaline manager will contact you at ${confirmedOrder.phone} to confirm availability (${confirmedOrder.totalUnits} pcs) and the shipping time.`,
+                      `Megaline менеджери ${confirmedOrder.phone} номери аркылуу байланышып, товар бар экенин (${confirmedOrder.totalUnits} даана) жана жөнөтүү убактысын тактайт.`
+                    )}
                   </p>
                 </div>
               </div>
 
               <div className="border-t border-white/15 pt-4 space-y-2.5 text-xs">
                 <div className="flex justify-between">
-                  <span className="text-white/60">Покупатель / Компания</span>
+                  <span className="text-white/60">{t('Покупатель / Компания', 'Customer / Company')}</span>
                   <span className="font-medium text-white">{confirmedOrder.customerName}</span>
                 </div>
                 <div className="flex justify-between gap-4">
-                  <span className="text-white/60">Адрес доставки</span>
+                  <span className="text-white/60">{t('Адрес доставки', 'Delivery address')}</span>
                   <span className="font-medium text-white text-right">{confirmedOrder.address}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-white/60">Оплата</span>
+                  <span className="text-white/60">{t('Оплата', 'Payment')}</span>
                   <span className="font-medium text-white">
                     {confirmedOrder.paymentMethod === 'cod'
-                      ? 'При получении (наличными / QR)'
-                      : 'Перевод / Безналичный расчёт'}
+                      ? t('При получении (наличными / QR)', 'On delivery (cash / QR)')
+                      : t('Перевод / Безналичный расчёт', 'Bank transfer / invoice')}
                   </span>
                 </div>
               </div>
 
               <div className="border-t border-white/15 pt-4 space-y-3">
                 <div className="text-xs font-semibold uppercase tracking-wider text-white/60">
-                  Позиции заказа
+                  {t('Позиции заказа', 'Order items')}
                 </div>
                 {confirmedOrder.itemsSummary.map((line, i) => (
                   <div key={i} className="flex justify-between gap-3 text-xs">
                     <div>
                       <div className="font-medium text-white">
-                        {line.name} × {line.quantity} шт.
+                        {line.name} × {line.quantity} {pcs()}
                       </div>
                       <div className="text-white/60">{line.configLabel}</div>
                     </div>
@@ -266,12 +306,12 @@ export function CartDrawer({
                   </div>
                 ))}
                 <div className="flex justify-between pt-3 border-t border-white/15 text-sm font-semibold">
-                  <span>Итого к оплате</span>
+                  <span>{t('Итого к оплате', 'Total to pay')}</span>
                   <span className="font-mono-tabular">{formatSom(confirmedOrder.total)}</span>
                 </div>
                 {confirmedOrder.cashback > 0 && (
                   <div className="flex justify-between text-xs font-semibold text-[#00FF19]">
-                    <span>Ваш кэшбэк</span>
+                    <span>{t('Ваш кэшбэк', 'Your cashback')}</span>
                     <span className="font-mono-tabular">{formatSom(confirmedOrder.cashback)}</span>
                   </div>
                 )}
@@ -280,20 +320,32 @@ export function CartDrawer({
               <div className="space-y-2.5">
                 <a
                   href={getWhatsAppUrl(
-                    `Здравствуйте! Заявка ${confirmedOrder.orderNumber} (${confirmedOrder.customerName}): ${confirmedOrder.itemsSummary
-                      .map((i) => `${i.name} × ${i.quantity} шт.`)
-                      .join(', ')}. Итого: ${formatSom(confirmedOrder.total)}.${
-                      confirmedOrder.cashback > 0
-                        ? ` Кэшбэк: ${formatSom(confirmedOrder.cashback)}.`
-                        : ''
-                    }`
+                    t(
+                      `Здравствуйте! Заявка ${confirmedOrder.orderNumber} (${confirmedOrder.customerName}): ${confirmedOrder.itemsSummary
+                        .map((i) => `${i.name} × ${i.quantity} шт.`)
+                        .join(', ')}. Итого: ${formatSom(confirmedOrder.total)}.${
+                        confirmedOrder.cashback > 0 ? ` Кэшбэк: ${formatSom(confirmedOrder.cashback)}.` : ''
+                      }`,
+                      `Hello! Order request ${confirmedOrder.orderNumber} (${confirmedOrder.customerName}): ${confirmedOrder.itemsSummary
+                        .map((i) => `${i.name} × ${i.quantity} pcs`)
+                        .join(', ')}. Total: ${formatSom(confirmedOrder.total)}.${
+                        confirmedOrder.cashback > 0 ? ` Cashback: ${formatSom(confirmedOrder.cashback)}.` : ''
+                      }`,
+                      `Саламатсызбы! ${confirmedOrder.orderNumber} өтүнмө (${confirmedOrder.customerName}): ${confirmedOrder.itemsSummary
+                        .map((i) => `${i.name} × ${i.quantity} даана`)
+                        .join(', ')}. Жалпысы: ${formatSom(confirmedOrder.total)}.${
+                        confirmedOrder.cashback > 0 ? ` Кэшбэк: ${formatSom(confirmedOrder.cashback)}.` : ''
+                      }`
+                    )
                   )}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="w-full py-3 px-4 rounded-lg bg-[#25D366] hover:bg-[#1EB958] text-white text-xs font-semibold flex items-center justify-center gap-2 transition-colors"
                 >
                   <WhatsAppIcon className="w-4 h-4" />
-                  <span>Отправить заявку в WhatsApp ({WHATSAPP_DISPLAY})</span>
+                  <span>
+                    {t('Отправить заявку в WhatsApp', 'Send the order on WhatsApp')} ({WHATSAPP_DISPLAY})
+                  </span>
                 </a>
                 <a
                   href={INSTAGRAM_URL}
@@ -302,14 +354,14 @@ export function CartDrawer({
                   className="w-full py-3 px-4 rounded-lg border border-white/15 bg-black hover:bg-white/10 text-white text-xs font-semibold flex items-center justify-center gap-2 transition-colors"
                 >
                   <Instagram className="w-4 h-4 text-[#00FF19]" />
-                  <span>Написать в Instagram @megaline_mobi</span>
+                  <span>{t('Написать в Instagram', 'Message us on Instagram')} @megaline_mobi</span>
                 </a>
                 <button
                   type="button"
                   onClick={handleResetAndClose}
                   className="w-full py-3 rounded-full bg-white hover:bg-white/85 text-black text-sm font-semibold transition-colors"
                 >
-                  Вернуться в каталог
+                  {t('Вернуться в каталог', 'Back to catalog')}
                 </button>
               </div>
             </div>
@@ -319,25 +371,27 @@ export function CartDrawer({
                 <ShoppingBag className="w-6 h-6" />
               </div>
               <div className="font-display text-lg font-semibold text-white">
-                Заказ пока пуст
+                {t('Заказ пока пуст', 'Your order is empty')}
               </div>
               <p className="text-sm text-white/60 max-w-xs mx-auto">
-                Выбирайте от 1 ноутбука. К каждому в подарок сумка, коврик и мышка. От 5 шт.
-                — кэшбэк 3%, от 10 шт. — 5%.
+                {t(
+                  'Выбирайте от 1 ноутбука. К каждому в подарок сумка, коврик и мышка. От 5 шт. — кэшбэк 3%, от 10 шт. — 5%.',
+                  'Order from 1 laptop. Each comes with a free bag, mouse pad and mouse. 3% cashback from 5 pcs, 5% from 10 pcs.'
+                )}
               </p>
             </div>
           ) : checkoutOpen ? (
             <form id="megaline-checkout-form" onSubmit={handleSubmitOrder} className="space-y-4">
               <div className="flex items-center justify-between pb-2 border-b border-white/15">
                 <span className="font-display text-base font-semibold text-white">
-                  Оформление заявки
+                  {t('Оформление заявки', 'Checkout')}
                 </span>
                 <button
                   type="button"
                   onClick={() => setCheckoutOpen(false)}
                   className="text-xs font-medium text-[#00FF19] hover:underline"
                 >
-                  Назад к списку
+                  {t('Назад к списку', 'Back to the list')}
                 </button>
               </div>
 
@@ -349,20 +403,20 @@ export function CartDrawer({
 
               <div>
                 <label className="block text-xs font-medium text-white/60 mb-1">
-                  Имя или название магазина / компании
+                  {t('Имя или название магазина / компании', 'Your name or shop / company name')}
                 </label>
                 <input
                   type="text"
                   value={customerName}
                   onChange={(e) => setCustomerName(e.target.value)}
-                  placeholder="Азамат Токтосунов / TechShop KG"
+                  placeholder={t('Азамат Токтосунов / TechShop KG', 'Azamat Toktosunov / TechShop KG')}
                   className="w-full rounded-lg border border-white/15 px-3.5 py-2.5 text-sm text-white focus:border-[#00FF19] focus:outline-none"
                 />
               </div>
 
               <div>
                 <label className="block text-xs font-medium text-white/60 mb-1">
-                  Телефон / WhatsApp
+                  {t('Телефон / WhatsApp', 'Phone / WhatsApp')}
                 </label>
                 <input
                   type="tel"
@@ -375,19 +429,19 @@ export function CartDrawer({
 
               <div>
                 <label className="block text-xs font-medium text-white/60 mb-1">
-                  Город и адрес доставки
+                  {t('Город и адрес доставки', 'City and delivery address')}
                 </label>
                 <input
                   type="text"
                   value={address}
                   onChange={(e) => setAddress(e.target.value)}
-                  placeholder="Бишкек, ул. Киевская, д. 45 / самовывоз"
+                  placeholder={t('Бишкек, ул. Киевская, д. 45 / самовывоз', 'Bishkek, 45 Kievskaya St. / store pickup')}
                   className="w-full rounded-lg border border-white/15 px-3.5 py-2.5 text-sm text-white focus:border-[#00FF19] focus:outline-none"
                 />
               </div>
 
               <div>
-                <div className="text-xs font-medium text-white/60 mb-2">Способ оплаты</div>
+                <div className="text-xs font-medium text-white/60 mb-2">{t('Способ оплаты', 'Payment method')}</div>
                 <div className="grid grid-cols-1 gap-2">
                   <button
                     type="button"
@@ -398,7 +452,10 @@ export function CartDrawer({
                         : 'border-white/15 text-white hover:bg-white/10'
                     }`}
                   >
-                    При получении (наличными / MBank / Элсом после проверки)
+                    {t(
+                      'При получении (наличными / MBank / Элсом после проверки)',
+                      'On delivery (cash / MBank / Elsom after checking the laptop)'
+                    )}
                   </button>
                   <button
                     type="button"
@@ -409,7 +466,7 @@ export function CartDrawer({
                         : 'border-white/15 text-white hover:bg-white/10'
                     }`}
                   >
-                    Оптовый расчёт / счёт на оплату для бизнеса
+                    {t('Оптовый расчёт / счёт на оплату для бизнеса', 'Wholesale payment / invoice for businesses')}
                   </button>
                 </div>
               </div>
@@ -424,7 +481,7 @@ export function CartDrawer({
                   <div className="w-20 h-16 rounded-lg overflow-hidden bg-white/5 shrink-0">
                     <ProductImage
                       src={entry.product.image}
-                      alt={entry.product.imageAlt}
+                      alt={productAlt(entry.product)}
                       title={entry.product.name}
                       className="w-full h-full object-cover"
                     />
@@ -437,14 +494,14 @@ export function CartDrawer({
                       <button
                         type="button"
                         onClick={() => onRemoveItem(entry.key)}
-                        aria-label={`Удалить ${entry.product.name}`}
+                        aria-label={t(`Удалить ${entry.product.name}`, `Remove ${entry.product.name}`, `${entry.product.name} өчүрүү`)}
                         className="text-white/60 hover:text-rose-400 p-1 transition-colors"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
                     </div>
                     <div className="text-xs text-white/60 mt-0.5">
-                      {entry.config.label} · {entry.pkg.label}
+                      {trData(entry.config.label)} · {entry.pkg.label}
                       {entry.engraving ? ' · RU/EN' : ''}
                     </div>
                     <div className="flex items-center justify-between mt-3">
@@ -452,7 +509,7 @@ export function CartDrawer({
                         <button
                           type="button"
                           onClick={() => onUpdateQty(entry.key, -1)}
-                          aria-label="Уменьшить количество"
+                          aria-label={t('Уменьшить количество', 'Decrease quantity')}
                           className="w-8 h-8 flex items-center justify-center text-white hover:bg-white/10"
                         >
                           <Minus className="w-3.5 h-3.5" />
@@ -463,7 +520,7 @@ export function CartDrawer({
                         <button
                           type="button"
                           onClick={() => onUpdateQty(entry.key, 1)}
-                          aria-label="Увеличить количество"
+                          aria-label={t('Увеличить количество', 'Increase quantity')}
                           className="w-8 h-8 flex items-center justify-center text-white hover:bg-white/10"
                         >
                           <Plus className="w-3.5 h-3.5" />
@@ -485,30 +542,34 @@ export function CartDrawer({
           <div className="border-t border-white/15 bg-white/5 px-6 py-5 space-y-3">
             <div className="space-y-1.5 text-xs">
               <div className="flex justify-between text-white/60">
-                <span>Товары ({totalUnits} шт.)</span>
+                <span>
+                  {t('Товары', 'Items')} ({totalUnits} {pcs()})
+                </span>
                 <span className="font-mono-tabular text-white">{formatSom(subtotal)}</span>
               </div>
               <div className="flex justify-between text-white/60">
-                <span>В подарок</span>
-                <span className="text-white">сумка, коврик, мышка</span>
+                <span>{t('В подарок', 'Free gifts')}</span>
+                <span className="text-white">{t('сумка, коврик, мышка', 'bag, mouse pad, mouse')}</span>
               </div>
               <div className="flex justify-between text-white/60">
-                <span>Доставка по Бишкеку / КР</span>
+                <span>{t('Доставка по Бишкеку / КР', 'Delivery in Bishkek / Kyrgyzstan')}</span>
                 <span className="font-mono-tabular text-white">
-                  {deliveryCost === 0 ? 'Бесплатно' : formatSom(deliveryCost)}
+                  {deliveryCost === 0 ? t('Бесплатно', 'Free') : formatSom(deliveryCost)}
                 </span>
               </div>
             </div>
 
             <div className="flex justify-between items-baseline pt-2 border-t border-white/15">
-              <span className="text-sm font-semibold text-white">Итого</span>
+              <span className="text-sm font-semibold text-white">{t('Итого', 'Total')}</span>
               <span className="font-mono-tabular text-xl font-bold text-white">
                 {formatSom(grandTotal)}
               </span>
             </div>
             {cashbackAmount > 0 && (
               <div className="flex justify-between text-xs font-semibold text-[#00FF19]">
-                <span>Кэшбэк {Math.round(cashbackRate * 100)}%</span>
+                <span>
+                  {t('Кэшбэк', 'Cashback')} {Math.round(cashbackRate * 100)}%
+                </span>
                 <span className="font-mono-tabular">{formatSom(cashbackAmount)}</span>
               </div>
             )}
@@ -519,7 +580,7 @@ export function CartDrawer({
                 form="megaline-checkout-form"
                 className="w-full py-3 px-4 rounded-full bg-[#00FF19] hover:brightness-110 text-black text-sm font-semibold transition-colors"
               >
-                Подтвердить заказ · {formatSom(grandTotal)}
+                {t('Подтвердить заказ', 'Confirm order')} · {formatSom(grandTotal)}
               </button>
             ) : (
               <button
@@ -527,7 +588,7 @@ export function CartDrawer({
                 onClick={() => setCheckoutOpen(true)}
                 className="w-full py-3 px-4 rounded-full bg-[#00FF19] hover:brightness-110 text-black text-sm font-semibold transition-colors"
               >
-                Перейти к оформлению
+                {t('Перейти к оформлению', 'Proceed to checkout')}
               </button>
             )}
           </div>

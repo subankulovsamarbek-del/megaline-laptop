@@ -5,11 +5,14 @@ import {
   formatSom,
   getWhatsAppUrl,
   getCashbackRate,
-  GIFT_ITEMS,
+  giftItems,
   LaptopProduct,
   PACKAGING_OPTIONS,
   PackagingOption,
+  productAlt,
+  productDescription,
 } from '../data/laptops';
+import { pcs, trData, useLang } from '../i18n';
 import { ProductImage } from './ProductImage';
 import { WhatsAppIcon } from './WhatsAppIcon';
 
@@ -34,6 +37,7 @@ export function ProductModal({
   onToggleCompare,
   onAddToCart,
 }: ProductModalProps) {
+  const { t } = useLang();
   const [selectedConfigId, setSelectedConfigId] = useState<string>('');
   const [engraving, setEngraving] = useState(false);
   const [quantity, setQuantity] = useState(1);
@@ -72,6 +76,7 @@ export function ProductModal({
   const cashbackRate = getCashbackRate(quantity);
   const totalBatchPrice = unitPrice * quantity;
   const cashbackAmount = Math.round(totalBatchPrice * cashbackRate);
+  const gifts = giftItems();
 
   const handleAdd = () => {
     if (!activeConfig) return;
@@ -79,6 +84,12 @@ export function ProductModal({
     setJustAdded(true);
     window.setTimeout(() => setJustAdded(false), 1600);
   };
+
+  const whatsAppMessage = t(
+    `Здравствуйте! Интересует ${product.name} (${product.sku}): ${activeConfig?.label ?? ''}, ${activePackaging.label} + подарки (${gifts.join(', ').toLowerCase()})${engraving ? ', с гравировкой RU/EN' : ''}, количество: ${quantity} шт. (${formatSom(totalBatchPrice)}).`,
+    `Hello! I'm interested in the ${product.name} (${product.sku}): ${trData(activeConfig?.label ?? '')}, ${activePackaging.label} (${gifts.join(', ').toLowerCase()})${engraving ? ', with RU/EN engraving' : ''}, quantity: ${quantity} pcs (${formatSom(totalBatchPrice)}).`,
+    `Саламатсызбы! ${product.name} (${product.sku}) кызыктырат: ${trData(activeConfig?.label ?? '')}, ${activePackaging.label} (${gifts.join(', ').toLowerCase()})${engraving ? ', RU/EN гравировкасы менен' : ''}, саны: ${quantity} даана (${formatSom(totalBatchPrice)}).`
+  );
 
   return (
     <div
@@ -95,7 +106,7 @@ export function ProductModal({
         <button
           type="button"
           onClick={onClose}
-          aria-label="Закрыть окно товара"
+          aria-label={t('Закрыть окно товара', 'Close product window')}
           className="absolute top-4 right-4 z-10 w-10 h-10 rounded-lg bg-white/5 hover:bg-white/10 text-white flex items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-[#00FF19]"
         >
           <X className="w-5 h-5" />
@@ -108,47 +119,47 @@ export function ProductModal({
               <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-white/5">
                 <ProductImage
                   src={product.image}
-                  alt={product.imageAlt}
+                  alt={productAlt(product)}
                   title={product.name}
                   className="w-full h-full object-cover"
                 />
                 {product.sampleImage && (
                               <span className="absolute bottom-2 left-2 rounded bg-black/55 px-1.5 py-0.5 text-[10px] font-medium text-white">
-                                Фото для примера
+                                {t('Фото для примера', 'Sample photo')}
                               </span>
                             )}
               </div>
 
               <p className="mt-4 text-xs sm:text-sm text-white/75 leading-relaxed">
-                {product.description || product.shortSpec}
+                {productDescription(product) || trData(product.shortSpec)}
               </p>
             </div>
 
             <dl className="grid grid-cols-2 gap-3.5 pt-4 border-t border-white/15 text-xs">
               <div>
-                <dt className="text-white/60">SKU / Артикул</dt>
+                <dt className="text-white/60">{t('SKU / Артикул', 'SKU')}</dt>
                 <dd className="font-mono-tabular font-semibold text-white mt-0.5">
                   {product.sku}
                 </dd>
               </div>
               {product.battery && (
               <div>
-                <dt className="text-white/60">Батарея</dt>
-                <dd className="font-medium text-white mt-0.5">{product.battery}</dd>
+                <dt className="text-white/60">{t('Батарея', 'Battery')}</dt>
+                <dd className="font-medium text-white mt-0.5">{trData(product.battery)}</dd>
               </div>
               )}
               {product.weight && (
               <div>
-                <dt className="text-white/60">Масса</dt>
+                <dt className="text-white/60">{t('Масса', 'Weight')}</dt>
                 <dd className="font-mono-tabular font-medium text-white mt-0.5">
-                  {product.weight}
+                  {trData(product.weight)}
                 </dd>
               </div>
               )}
               {product.ports && (
               <div className="col-span-2">
-                <dt className="text-white/60">Порты и разъёмы</dt>
-                <dd className="font-medium text-white mt-0.5">{product.ports}</dd>
+                <dt className="text-white/60">{t('Порты и разъёмы', 'Ports')}</dt>
+                <dd className="font-medium text-white mt-0.5">{trData(product.ports)}</dd>
               </div>
               )}
             </dl>
@@ -158,11 +169,13 @@ export function ProductModal({
           <div className="lg:col-span-7 p-6 sm:p-8 flex flex-col justify-between gap-5">
             <div>
               <div className="flex flex-wrap items-center gap-2 text-xs font-medium uppercase tracking-wider text-white/60">
-                <span>{product.brand}</span>
+                <span>{trData(product.brand)}</span>
                 <span aria-hidden="true">·</span>
-                <span>{product.grade}</span>
+                <span>{trData(product.grade)}</span>
                 <span aria-hidden="true">·</span>
-                <span className="text-[#00FF19]">В наличии: {product.stockQty} шт.</span>
+                <span className="text-[#00FF19]">
+                  {t('В наличии', 'In stock')}: {product.stockQty} {pcs()}
+                </span>
               </div>
 
               <h2
@@ -176,10 +189,10 @@ export function ProductModal({
                 <span className="font-mono-tabular text-2xl font-bold text-white">
                   {formatSom(unitPrice)}
                 </span>
-                <span className="text-xs text-white/60">за 1 шт.</span>
+                <span className="text-xs text-white/60">{t('за 1 шт.', 'per unit')}</span>
                 {cashbackRate > 0 && (
                   <span className="font-mono-tabular text-xs font-semibold text-[#00FF19]">
-                    Кэшбэк {Math.round(cashbackRate * 100)}% · {formatSom(cashbackAmount)}
+                    {t('Кэшбэк', 'Cashback')} {Math.round(cashbackRate * 100)}% · {formatSom(cashbackAmount)}
                   </span>
                 )}
               </div>
@@ -187,15 +200,16 @@ export function ProductModal({
               {/* Packaging: every laptop comes with the same free gifts */}
               <div className="mt-5">
                 <div className="text-xs font-semibold uppercase tracking-wider text-white/60 mb-2">
-                  Комплектация
+                  {t('Комплектация', 'What’s included')}
                 </div>
                 <div className="p-3 rounded-lg border border-[#00FF19] bg-[#00FF19]/10">
                   <div className="text-xs font-semibold text-white">{activePackaging.label}</div>
                   <div className="text-[11px] text-white/60 mt-1 leading-snug">
-                    {product.grade === 'Привозной' ? 'Без оригинальной коробки. ' : ''}В подарок к ноутбуку:
+                    {product.grade === 'Привозной' ? t('Без оригинальной коробки. ', 'No original box. ') : ''}
+                    {t('В подарок к ноутбуку:', 'Free with the laptop:')}
                   </div>
                   <div className="flex flex-wrap gap-1.5 mt-2">
-                    {GIFT_ITEMS.map((gift) => (
+                    {gifts.map((gift) => (
                       <span
                         key={gift}
                         className="px-2 py-1 rounded-md bg-black border border-[#00FF19]/40 text-[11px] font-medium text-white"
@@ -210,7 +224,7 @@ export function ProductModal({
               {/* RAM / SSD Selector */}
               <div className="mt-5">
                 <div className="text-xs font-semibold uppercase tracking-wider text-white/60 mb-2">
-                  Память и накопитель SSD
+                  {t('Память и накопитель SSD', 'Memory and SSD storage')}
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {product.configs.map((cfg) => {
@@ -226,7 +240,7 @@ export function ProductModal({
                             : 'border-white/15 bg-black text-white hover:border-[#00FF19]'
                         }`}
                       >
-                        <span className="font-mono-tabular">{cfg.label}</span>
+                        <span className="font-mono-tabular">{trData(cfg.label)}</span>
                         {cfg.priceDelta > 0 && (
                           <span className="ml-1.5 text-white/60 font-mono-tabular">
                             +{formatSom(cfg.priceDelta)}
@@ -248,7 +262,7 @@ export function ProductModal({
                     className="w-4 h-4 rounded border-white/15 text-[#00FF19] focus:ring-[#00FF19]"
                   />
                   <span>
-                    Лазерная гравировка клавиатуры RU/EN{' '}
+                    {t('Лазерная гравировка клавиатуры RU/EN', 'Laser keyboard engraving RU/EN')}{' '}
                     <span className="font-mono-tabular text-white/60">
                       (+{formatSom(ENGRAVING_PRICE)})
                     </span>
@@ -260,14 +274,17 @@ export function ProductModal({
               <div className="mt-5 pt-4 border-t border-white/15 flex flex-wrap items-center justify-between gap-4">
                 <div>
                   <div className="text-xs font-semibold uppercase tracking-wider text-white/60 mb-1.5">
-                    Количество (кэшбэк 3% от 5 шт. · 5% от 10 шт.)
+                    {t(
+                      'Количество (кэшбэк 3% от 5 шт. · 5% от 10 шт.)',
+                      'Quantity (3% cashback from 5 pcs · 5% from 10 pcs)'
+                    )}
                   </div>
                   <div className="flex items-center gap-2">
                     <div className="inline-flex items-center border border-white/15 rounded-lg">
                       <button
                         type="button"
                         onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                        aria-label="Уменьшить количество"
+                        aria-label={t('Уменьшить количество', 'Decrease quantity')}
                         className="w-9 h-9 flex items-center justify-center hover:bg-white/10"
                       >
                         <Minus className="w-3.5 h-3.5" />
@@ -278,7 +295,7 @@ export function ProductModal({
                       <button
                         type="button"
                         onClick={() => setQuantity((q) => Math.min(product.stockQty, q + 1))}
-                        aria-label="Увеличить количество"
+                        aria-label={t('Увеличить количество', 'Increase quantity')}
                         className="w-9 h-9 flex items-center justify-center hover:bg-white/10"
                       >
                         <Plus className="w-3.5 h-3.5" />
@@ -298,20 +315,25 @@ export function ProductModal({
                               : 'border-white/15 text-white/75 hover:bg-white/10'
                           }`}
                         >
-                          {preset} шт.{preset === 5 ? ' (кэшбэк 3%)' : preset === 10 ? ' (кэшбэк 5%)' : ''}
+                          {preset} {pcs()}
+                          {preset === 5
+                            ? t(' (кэшбэк 3%)', ' (3% cashback)')
+                            : preset === 10
+                              ? t(' (кэшбэк 5%)', ' (5% cashback)')
+                              : ''}
                         </button>
                       ))}
                   </div>
                 </div>
 
                 <div className="text-right">
-                  <div className="text-[11px] text-white/60">Итого по позиции</div>
+                  <div className="text-[11px] text-white/60">{t('Итого по позиции', 'Line total')}</div>
                   <div className="font-mono-tabular text-lg font-bold text-white">
                     {formatSom(totalBatchPrice)}
                   </div>
                   {cashbackAmount > 0 && (
                     <div className="text-[11px] font-mono-tabular font-semibold text-[#00FF19]">
-                      Кэшбэк {formatSom(cashbackAmount)}
+                      {t('Кэшбэк', 'Cashback')} {formatSom(cashbackAmount)}
                     </div>
                   )}
                 </div>
@@ -321,20 +343,20 @@ export function ProductModal({
               <dl className="mt-4 pt-3 border-t border-white/15 space-y-1.5 text-xs">
                 {product.cpu && (
                 <div className="flex justify-between gap-4">
-                  <dt className="text-white/60">Процессор</dt>
-                  <dd className="font-medium text-white text-right">{product.cpu}</dd>
+                  <dt className="text-white/60">{t('Процессор', 'Processor')}</dt>
+                  <dd className="font-medium text-white text-right">{trData(product.cpu)}</dd>
                 </div>
                 )}
                 {product.gpu && (
                 <div className="flex justify-between gap-4">
-                  <dt className="text-white/60">Графика</dt>
+                  <dt className="text-white/60">{t('Графика', 'Graphics')}</dt>
                   <dd className="font-medium text-white text-right">{product.gpu}</dd>
                 </div>
                 )}
                 {product.display && (
                 <div className="flex justify-between gap-4">
-                  <dt className="text-white/60">Дисплей</dt>
-                  <dd className="font-medium text-white text-right">{product.display}</dd>
+                  <dt className="text-white/60">{t('Дисплей', 'Display')}</dt>
+                  <dd className="font-medium text-white text-right">{trData(product.display)}</dd>
                 </div>
                 )}
               </dl>
@@ -349,24 +371,26 @@ export function ProductModal({
                 {justAdded ? (
                   <>
                     <Check className="w-4 h-4" />
-                    <span>Добавлено ({quantity} шт.)</span>
+                    <span>
+                      {t('Добавлено', 'Added')} ({quantity} {pcs()})
+                    </span>
                   </>
                 ) : (
                   <>
                     <ShoppingBag className="w-4 h-4" />
-                    <span>В заказ · {formatSom(totalBatchPrice)}</span>
+                    <span>
+                      {t('В заказ', 'Add to order')} · {formatSom(totalBatchPrice)}
+                    </span>
                   </>
                 )}
               </button>
 
               <a
-                href={getWhatsAppUrl(
-                  `Здравствуйте! Интересует ${product.name} (${product.sku}): ${activeConfig?.label ?? ''}, ${activePackaging.label} + подарки (${GIFT_ITEMS.join(', ').toLowerCase()})${engraving ? ', с гравировкой RU/EN' : ''}, количество: ${quantity} шт. (${formatSom(totalBatchPrice)}).`
-                )}
+                href={getWhatsAppUrl(whatsAppMessage)}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label={`Написать в WhatsApp по ${product.name}`}
-                title="Написать в WhatsApp"
+                aria-label={t(`Написать в WhatsApp по ${product.name}`, `Ask about ${product.name} on WhatsApp`, `${product.name} боюнча WhatsApp’ка жазуу`)}
+                title={t('Написать в WhatsApp', 'Message us on WhatsApp')}
                 className="py-3 px-4 rounded-lg border border-[#25D366]/50 bg-transparent hover:bg-[#25D366] text-[#25D366] hover:text-black text-sm font-semibold flex items-center gap-2 transition-colors whitespace-nowrap shrink-0"
               >
                 <WhatsAppIcon className="w-4 h-4" />
@@ -383,7 +407,7 @@ export function ProductModal({
                 }`}
               >
                 <Scale className="w-4 h-4" />
-                <span>{isCompared ? 'В сравнении' : 'Сравнить'}</span>
+                <span>{isCompared ? t('В сравнении', 'In comparison') : t('Сравнить', 'Compare')}</span>
               </button>
             </div>
           </div>

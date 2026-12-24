@@ -4,6 +4,7 @@ import proGraphiteImg from '../assets/images/laptop_pro_graphite_1796984860243.j
 import gamingTitanImg from '../assets/images/laptop_gaming_titan_1796984857719.jpg';
 import carbonWorkImg from '../assets/images/laptop_workstation_carbon_1796984859250.jpg';
 import studentLiteImg from '../assets/images/laptop_student_sage_1796984860348.jpg';
+import { getLang, tr, trData } from '../i18n';
 
 export type LaptopBrand = string;
 // Condition of the laptop: brand new, or imported (used, brought in from abroad, no box).
@@ -46,6 +47,9 @@ export interface LaptopProduct {
   ports: string;
   shortSpec: string;
   description: string;
+  /** English and Kyrgyz descriptions (the built-in demo list has them; MoySklad items do not). */
+  descriptionEn?: string;
+  descriptionKy?: string;
   configs: LaptopConfigOption[];
   popularRank: number;
   /** True when the photo is a stand-in picture, not the actual item. */
@@ -79,13 +83,33 @@ export const SCREEN_SIZES: ScreenSizeGroup[] = ['13.3"–13.5"', '14.0"', '15.6"
 export const PACKAGING_OPTIONS: PackagingOption[] = [
   {
     id: 'gift-kit',
-    label: 'Подарки к ноутбуку',
-    hint: 'В подарок: сумка, коврик и мышка',
+    get label() {
+      return tr('Подарки к ноутбуку', 'Free gifts with the laptop', 'Ноутбукка белектер');
+    },
+    get hint() {
+      return tr('В подарок: сумка, коврик и мышка', 'Free: bag, mouse pad and mouse', 'Белекке: сумка, коврик жана мышка');
+    },
     priceDelta: 0,
   },
 ];
 
-export const GIFT_ITEMS = ['Сумка', 'Коврик', 'Мышка'];
+/** The free gifts that come with every laptop, in the current language. */
+export function giftItems(): string[] {
+  return getLang() === 'en' ? ['Bag', 'Mouse pad', 'Mouse'] : ['Сумка', 'Коврик', 'Мышка'];
+}
+
+/** Photo alt text: the Russian description of the photo, or the model name in English. */
+export function productAlt(p: LaptopProduct): string {
+  return getLang() === 'en' ? p.name : p.imageAlt;
+}
+
+/** The product description in the current language (falls back to the Russian one). */
+export function productDescription(p: LaptopProduct): string {
+  const lang = getLang();
+  if (lang === 'en' && p.descriptionEn) return p.descriptionEn;
+  if (lang === 'ky' && p.descriptionKy) return p.descriptionKy;
+  return p.description;
+}
 
 export const ENGRAVING_PRICE = 500;
 
@@ -111,6 +135,10 @@ export const LAPTOPS: LaptopProduct[] = [
     shortSpec: 'Core i5-1145G7 · 14.0" FHD · Алюминий',
     description:
       'Корпоративный хит продаж в тонком алюминиевом корпусе. Полностью протестирован по 28 пунктам диагностики, идеален для офиса, учёбы и оптовых поставок.',
+    descriptionEn:
+      'A best-selling business laptop in a slim aluminium body. Fully tested on 28 diagnostic points — ideal for the office, studies and wholesale orders.',
+    descriptionKy:
+      'Жука алюминий корпустагы эң көп сатылган бизнес-ноутбук. 28 пункт боюнча толук текшерилген — кеңсе, окуу жана дүң заказдар үчүн эң сонун.',
     configs: [
       { id: '8-256', label: '8 ГБ / 256 ГБ SSD', ram: '8 ГБ DDR4', ssd: '256 ГБ NVMe', priceDelta: 0 },
       { id: '16-512', label: '16 ГБ / 512 ГБ SSD', ram: '16 ГБ DDR4', ssd: '512 ГБ NVMe', priceDelta: 3800 },
@@ -139,6 +167,10 @@ export const LAPTOPS: LaptopProduct[] = [
     shortSpec: 'Core i5-1135G7 · 14.0" FHD · RJ-45 LAN',
     description:
       'Надёжная рабочая лошадка Dell серии Latitude с полным набором портов и проводной сетью RJ-45. Высокий спрос в корпоративном сегменте и рознице.',
+    descriptionEn:
+      'A reliable Dell Latitude workhorse with a full set of ports and wired RJ-45 networking. In high demand with businesses and retail buyers.',
+    descriptionKy:
+      'Порттору толук жана RJ-45 зымдуу тармагы бар ишенимдүү Dell Latitude. Компаниялар жана чекене сатып алуучулар арасында суроо-талап жогору.',
     configs: [
       { id: '8-256', label: '8 ГБ / 256 ГБ SSD', ram: '8 ГБ DDR4', ssd: '256 ГБ NVMe', priceDelta: 0 },
       { id: '16-512', label: '16 ГБ / 512 ГБ SSD', ram: '16 ГБ DDR4', ssd: '512 ГБ NVMe', priceDelta: 3500 },
@@ -166,6 +198,10 @@ export const LAPTOPS: LaptopProduct[] = [
     shortSpec: 'Core i7-1165G7 · 14.0" FHD · MIL-STD-810H',
     description:
       'Легендарная эргономичная клавиатура ThinkPad, корпус из магниевого сплава и углепластика. Минимальные следы эксплуатации.',
+    descriptionEn:
+      'The legendary ergonomic ThinkPad keyboard in a magnesium-alloy and carbon-fibre body. Minimal signs of use.',
+    descriptionKy:
+      'Атактуу ыңгайлуу ThinkPad клавиатурасы, магний эритмеси жана көмүртек буласынан жасалган корпус. Колдонулган издери аз.',
     configs: [
       { id: '16-256', label: '16 ГБ / 256 ГБ SSD', ram: '16 ГБ DDR4', ssd: '256 ГБ NVMe', priceDelta: 0 },
       { id: '16-512', label: '16 ГБ / 512 ГБ SSD', ram: '16 ГБ DDR4', ssd: '512 ГБ NVMe', priceDelta: 2900 },
@@ -194,6 +230,10 @@ export const LAPTOPS: LaptopProduct[] = [
     shortSpec: 'M1 Pro · 14.2" XDR 120 Гц · Space Gray',
     description:
       'Мощный ноутбук для дизайна, монтажа и разработки. Дисплей Mini-LED 120 Гц и бесшумная работа на чипе Apple Silicon.',
+    descriptionEn:
+      'A powerful laptop for design, video editing and development. 120 Hz Mini-LED display and silent operation on Apple Silicon.',
+    descriptionKy:
+      'Дизайн, видео монтаж жана программалоо үчүн күчтүү ноутбук. 120 Гц Mini-LED дисплей жана Apple Silicon чибинде үнсүз иштейт.',
     configs: [
       { id: '16-512', label: '16 ГБ / 512 ГБ SSD', ram: '16 ГБ Unified', ssd: '512 ГБ SSD', priceDelta: 0 },
       { id: '16-1tb', label: '16 ГБ / 1 ТБ SSD', ram: '16 ГБ Unified', ssd: '1 ТБ SSD', priceDelta: 9500 },
@@ -222,6 +262,10 @@ export const LAPTOPS: LaptopProduct[] = [
     shortSpec: 'Core i7-1185G7 · 14.0" 400 нит · Карбон',
     description:
       'Флагманская 7000-я серия Dell в лёгком корпусе из плетеного углеволокна. Яркий экран 400 нит и высокая скорость работы.',
+    descriptionEn:
+      'Dell’s flagship 7000 series in a light woven carbon-fibre body. A bright 400-nit screen and fast performance.',
+    descriptionKy:
+      'Өрүлгөн көмүртек буласынан жасалган жеңил корпустагы Dell’дин флагмандык 7000-сериясы. 400 нит жарык экран жана ылдам иштейт.',
     configs: [
       { id: '16-256', label: '16 ГБ / 256 ГБ SSD', ram: '16 ГБ LPDDR4X', ssd: '256 ГБ NVMe', priceDelta: 0 },
       { id: '16-512', label: '16 ГБ / 512 ГБ SSD', ram: '16 ГБ LPDDR4X', ssd: '512 ГБ NVMe', priceDelta: 3000 },
@@ -249,6 +293,10 @@ export const LAPTOPS: LaptopProduct[] = [
     shortSpec: 'Core i5-1235U (10 ядер) · 15.6" · Numpad',
     description:
       'Свежее 12-е поколение Intel с 10 ядрами и полноразмерной клавиатурой с цифровым блоком. Отличный вариант для бухгалтерии, учёбы и офиса.',
+    descriptionEn:
+      'A recent 12th-gen Intel chip with 10 cores and a full-size keyboard with a numpad. A great choice for accounting, studies and the office.',
+    descriptionKy:
+      '10 ядролуу 12-муундагы Intel процессору жана сандык блогу бар толук клавиатура. Бухгалтерия, окуу жана кеңсе үчүн жакшы тандоо.',
     configs: [
       { id: '8-256', label: '8 ГБ / 256 ГБ SSD', ram: '8 ГБ DDR4', ssd: '256 ГБ NVMe', priceDelta: 0 },
       { id: '16-512', label: '16 ГБ / 512 ГБ SSD', ram: '16 ГБ DDR4', ssd: '512 ГБ NVMe', priceDelta: 3600 },
@@ -276,6 +324,10 @@ export const LAPTOPS: LaptopProduct[] = [
     shortSpec: 'Ryzen 5 · 13.5" 2K Touch 3:2 · Металл',
     description:
       'Премиальный сенсорный экран PixelSense 3:2, цельный алюминиевый корпус и тихая работа на базе процессора AMD Ryzen.',
+    descriptionEn:
+      'A premium 3:2 PixelSense touchscreen, a solid aluminium body and quiet operation on an AMD Ryzen processor.',
+    descriptionKy:
+      'Премиум 3:2 PixelSense сенсордук экраны, бүтүн алюминий корпус жана AMD Ryzen процессорунда тынч иштейт.',
     configs: [
       { id: '8-256', label: '8 ГБ / 256 ГБ SSD', ram: '8 ГБ LPDDR4X', ssd: '256 ГБ NVMe', priceDelta: 0 },
       { id: '16-512', label: '16 ГБ / 512 ГБ SSD', ram: '16 ГБ LPDDR4X', ssd: '512 ГБ NVMe', priceDelta: 4900 },
@@ -303,6 +355,10 @@ export const LAPTOPS: LaptopProduct[] = [
     shortSpec: 'Core i7 · 14.0" 16:10 · Ультралёгкий 1.13 кг',
     description:
       'Топовый ультрабук бизнес-класса с экраном 16:10 и четырьмя динамиками Dolby Atmos. Весит чуть больше 1 кг.',
+    descriptionEn:
+      'A top business ultrabook with a 16:10 screen and four Dolby Atmos speakers. Weighs just over 1 kg.',
+    descriptionKy:
+      '16:10 экраны жана төрт Dolby Atmos динамиги бар бизнес-класстагы эң мыкты ультрабук. Салмагы 1 кгдан бир аз ашат.',
     configs: [
       { id: '16-512', label: '16 ГБ / 512 ГБ SSD', ram: '16 ГБ LPDDR4X', ssd: '512 ГБ NVMe', priceDelta: 0 },
       { id: '16-1tb', label: '16 ГБ / 1 ТБ SSD', ram: '16 ГБ LPDDR4X', ssd: '1 ТБ NVMe', priceDelta: 4800 },
@@ -330,6 +386,10 @@ export const LAPTOPS: LaptopProduct[] = [
     shortSpec: 'Apple M2 · 13.6" Retina · Без кулеров',
     description:
       'Сверхтонкий алюминиевый корпус без вентиляторов, зарядка MagSafe 3 и до 16 часов автономности.',
+    descriptionEn:
+      'An ultra-thin fanless aluminium body, MagSafe 3 charging and up to 16 hours of battery life.',
+    descriptionKy:
+      'Желдеткичсиз өтө жука алюминий корпус, MagSafe 3 кубаттоо жана 16 саатка чейин батарея.',
     configs: [
       { id: '8-256', label: '8 ГБ / 256 ГБ SSD', ram: '8 ГБ Unified', ssd: '256 ГБ SSD', priceDelta: 0 },
       { id: '16-512', label: '16 ГБ / 512 ГБ SSD', ram: '16 ГБ Unified', ssd: '512 ГБ SSD', priceDelta: 13000 },
@@ -339,7 +399,17 @@ export const LAPTOPS: LaptopProduct[] = [
 ];
 
 export function formatSom(value: number): string {
-  return `${value.toLocaleString('ru-RU')} сом`;
+  return getLang() === 'en'
+    ? `${value.toLocaleString('en-US')} som`
+    : `${value.toLocaleString('ru-RU')} сом`;
+}
+
+/** "от 28 900 сом", "28 900 сомдон баштап" or "from 28,900 som". */
+export function fromPrice(value: number): string {
+  const lang = getLang();
+  if (lang === 'en') return `from ${formatSom(value)}`;
+  if (lang === 'ky') return `${value.toLocaleString('ru-RU')} сомдон баштап`;
+  return `от ${formatSom(value)}`;
 }
 
 // No discounts: bulk orders earn cashback instead (3% from 5 units, 5% from 10 units).
@@ -350,22 +420,20 @@ export function getCashbackRate(totalUnits: number): number {
 }
 
 export function exportStockCsv(items: LaptopProduct[]): void {
-  const headers = [
-    'SKU',
-    'Бренд',
-    'Модель',
-    'Состояние',
-    'Процессор',
-    'Базовая конфигурация',
-    'Цена (сом)',
-  ];
+  const lang = getLang();
+  const headers =
+    lang === 'en'
+      ? ['SKU', 'Brand', 'Model', 'Condition', 'Processor', 'Base configuration', 'Price (som)']
+      : lang === 'ky'
+        ? ['SKU', 'Бренд', 'Модель', 'Абалы', 'Процессор', 'Негизги конфигурация', 'Баасы (сом)']
+        : ['SKU', 'Бренд', 'Модель', 'Состояние', 'Процессор', 'Базовая конфигурация', 'Цена (сом)'];
   const rows = items.map((p) => [
     p.sku,
-    p.brand,
+    trData(p.brand),
     `"${p.name}"`,
-    p.grade,
-    `"${p.cpu}"`,
-    `"${p.configs[0]?.label ?? ''}"`,
+    trData(p.grade),
+    `"${trData(p.cpu)}"`,
+    `"${trData(p.configs[0]?.label ?? '')}"`,
     String(p.basePrice),
   ]);
   const csvContent =
