@@ -41,6 +41,7 @@ export interface ConfirmedOrder {
   paymentMethod: 'cod' | 'transfer';
   totalUnits: number;
   total: number;
+  delivery: number;
   cashback: number;
   itemsSummary: { name: string; configLabel: string; quantity: number; lineTotal: number }[];
 }
@@ -85,6 +86,35 @@ export function CartDrawer({
   }, [open, onClose]);
 
   if (!open) return null;
+
+  /** The whole request as WhatsApp text: everything the shop needs to call back and deliver. */
+  const orderMessage = (order: ConfirmedOrder): string =>
+    [
+      t(
+        `Здравствуйте! Хочу оформить заказ ${order.orderNumber} в Megaline.`,
+        `Hello! I'd like to place order ${order.orderNumber} at Megaline.`,
+        `Саламатсызбы! Megaline’дан ${order.orderNumber} заказын бергим келет.`
+      ),
+      '',
+      ...order.itemsSummary.map(
+        (i, n) => `${n + 1}. ${i.name} (${i.configLabel}) × ${i.quantity} ${pcs()} = ${formatSom(i.lineTotal)}`
+      ),
+      '',
+      `${t('Доставка', 'Delivery', 'Жеткирүү')}: ${
+        order.delivery === 0 ? t('Бесплатно', 'Free') : formatSom(order.delivery)
+      }`,
+      `${t('Итого', 'Total')}: ${formatSom(order.total)}`,
+      ...(order.cashback > 0 ? [`${t('Кэшбэк', 'Cashback')}: ${formatSom(order.cashback)}`] : []),
+      '',
+      `${t('Имя', 'Name', 'Аты')}: ${order.customerName}`,
+      `${t('Телефон', 'Phone', 'Телефон')}: ${order.phone}`,
+      `${t('Адрес', 'Address', 'Дареги')}: ${order.address}`,
+      `${t('Оплата', 'Payment')}: ${
+        order.paymentMethod === 'cod'
+          ? t('При получении (наличными / QR)', 'On delivery (cash / QR)')
+          : t('Перевод / Безналичный расчёт', 'Bank transfer / invoice')
+      }`,
+    ].join('\n');
 
   const resolvedItems = items
     .map((item) => {
@@ -137,7 +167,7 @@ export function CartDrawer({
     const orderNum = `ML-${new Date().getFullYear()}-${String(
       Math.floor(1000 + Math.random() * 9000)
     )}`;
-    setConfirmedOrder({
+    const order: ConfirmedOrder = {
       orderNumber: orderNum,
       customerName: customerName.trim(),
       phone: phone.trim(),
@@ -145,6 +175,7 @@ export function CartDrawer({
       paymentMethod,
       totalUnits,
       total: grandTotal,
+      delivery: deliveryCost,
       cashback: cashbackAmount,
       itemsSummary: resolvedItems.map((entry) => ({
         name: entry.product.name,
@@ -154,9 +185,18 @@ export function CartDrawer({
         quantity: entry.quantity,
         lineTotal: entry.lineTotal,
       })),
-    });
-    onClearCart();
+    };
+    setConfirmedOrder(order);
     setCheckoutOpen(false);
+    // The order reaches the shop only through WhatsApp, so open it right away. If the browser
+    // blocks the new tab, the button on the next screen does the same.
+    window.open(getWhatsAppUrl(orderMessage(order)), '_blank', 'noopener,noreferrer');
+  };
+
+  // The cart is emptied only once the customer says the message was sent.
+  const handleSent = () => {
+    onClearCart();
+    handleResetAndClose();
   };
 
   const handleResetAndClose = () => {
@@ -253,17 +293,13 @@ export function CartDrawer({
                 <CheckCircle2 className="w-5 h-5 shrink-0 mt-0.5 text-[#00FF19]" />
                 <div>
                   <div className="font-display font-bold text-base">
-                    {t(
-                      `Заявка ${confirmedOrder.orderNumber} принята`,
-                      `Order request ${confirmedOrder.orderNumber} received`,
-                      `${confirmedOrder.orderNumber} өтүнмөсү кабыл алынды`
-                    )}
+                    {t('Остался один шаг', 'One step left', 'Бир кадам калды')}
                   </div>
                   <p className="text-xs text-white/70 mt-1 leading-relaxed">
                     {t(
-                      `Менеджер Megaline свяжется по номеру ${confirmedOrder.phone} для подтверждения наличия (${confirmedOrder.totalUnits} шт.) и времени отгрузки.`,
-                      `A Megaline manager will contact you at ${confirmedOrder.phone} to confirm availability (${confirmedOrder.totalUnits} pcs) and the shipping time.`,
-                      `Megaline менеджери ${confirmedOrder.phone} номери аркылуу байланышып, товар бар экенин (${confirmedOrder.totalUnits} даана) жана жөнөтүү убактысын тактайт.`
+                      'Нажмите «Отправить» в WhatsApp. Если он не открылся, нажмите зелёную кнопку ниже. Без этого сообщения магазин не увидит ваш заказ.',
+                      'Press Send in WhatsApp. If it did not open, tap the green button below. Without this message the shop will not see your order.',
+                      'WhatsApp’та «Жөнөтүү» баскычын басыңыз. Ал ачылбаса, төмөнкү жашыл баскычты басыңыз. Бул билдирүүсүз дүкөн заказыңызды көрбөйт.'
                     )}
                   </p>
                 </div>
@@ -273,6 +309,10 @@ export function CartDrawer({
                 <div className="flex justify-between">
                   <span className="text-white/60">{t('Покупатель / Компания', 'Customer / Company')}</span>
                   <span className="font-medium text-white">{confirmedOrder.customerName}</span>
+                </div>
+                <div className="flex justify-between gap-4">
+                  <span className="text-white/60">{t('Телефон', 'Phone', 'Телефон')}</span>
+                  <span className="font-medium text-white text-right">{confirmedOrder.phone}</span>
                 </div>
                 <div className="flex justify-between gap-4">
                   <span className="text-white/60">{t('Адрес доставки', 'Delivery address')}</span>
@@ -319,25 +359,7 @@ export function CartDrawer({
 
               <div className="space-y-2.5">
                 <a
-                  href={getWhatsAppUrl(
-                    t(
-                      `Здравствуйте! Заявка ${confirmedOrder.orderNumber} (${confirmedOrder.customerName}): ${confirmedOrder.itemsSummary
-                        .map((i) => `${i.name} × ${i.quantity} шт.`)
-                        .join(', ')}. Итого: ${formatSom(confirmedOrder.total)}.${
-                        confirmedOrder.cashback > 0 ? ` Кэшбэк: ${formatSom(confirmedOrder.cashback)}.` : ''
-                      }`,
-                      `Hello! Order request ${confirmedOrder.orderNumber} (${confirmedOrder.customerName}): ${confirmedOrder.itemsSummary
-                        .map((i) => `${i.name} × ${i.quantity} pcs`)
-                        .join(', ')}. Total: ${formatSom(confirmedOrder.total)}.${
-                        confirmedOrder.cashback > 0 ? ` Cashback: ${formatSom(confirmedOrder.cashback)}.` : ''
-                      }`,
-                      `Саламатсызбы! ${confirmedOrder.orderNumber} өтүнмө (${confirmedOrder.customerName}): ${confirmedOrder.itemsSummary
-                        .map((i) => `${i.name} × ${i.quantity} даана`)
-                        .join(', ')}. Жалпысы: ${formatSom(confirmedOrder.total)}.${
-                        confirmedOrder.cashback > 0 ? ` Кэшбэк: ${formatSom(confirmedOrder.cashback)}.` : ''
-                      }`
-                    )
-                  )}
+                  href={getWhatsAppUrl(orderMessage(confirmedOrder))}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="w-full py-3 px-4 rounded-lg bg-[#25D366] hover:bg-[#1EB958] text-white text-xs font-semibold flex items-center justify-center gap-2 transition-colors"
@@ -358,10 +380,20 @@ export function CartDrawer({
                 </a>
                 <button
                   type="button"
-                  onClick={handleResetAndClose}
+                  onClick={handleSent}
                   className="w-full py-3 rounded-full bg-white hover:bg-white/85 text-black text-sm font-semibold transition-colors"
                 >
-                  {t('Вернуться в каталог', 'Back to catalog')}
+                  {t('Сообщение отправлено', 'I have sent it', 'Билдирүү жөнөтүлдү')}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setConfirmedOrder(null);
+                    setCheckoutOpen(true);
+                  }}
+                  className="w-full py-2 text-xs font-medium text-[#00FF19] hover:underline"
+                >
+                  {t('Изменить заказ', 'Change the order', 'Заказды өзгөртүү')}
                 </button>
               </div>
             </div>
@@ -574,16 +606,20 @@ export function CartDrawer({
               </div>
             )}
 
+            {/* The keys keep these two buttons separate: without them React turns the clicked
+                button into the submit button and the same click sends the form. */}
             {checkoutOpen ? (
               <button
+                key="submit"
                 type="submit"
                 form="megaline-checkout-form"
                 className="w-full py-3 px-4 rounded-full bg-[#00FF19] hover:brightness-110 text-black text-sm font-semibold transition-colors"
               >
-                {t('Подтвердить заказ', 'Confirm order')} · {formatSom(grandTotal)}
+                {t('Отправить в WhatsApp', 'Send on WhatsApp', 'WhatsApp’ка жөнөтүү')} · {formatSom(grandTotal)}
               </button>
             ) : (
               <button
+                key="checkout"
                 type="button"
                 onClick={() => setCheckoutOpen(true)}
                 className="w-full py-3 px-4 rounded-full bg-[#00FF19] hover:brightness-110 text-black text-sm font-semibold transition-colors"
