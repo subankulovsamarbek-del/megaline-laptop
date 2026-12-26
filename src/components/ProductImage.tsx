@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Laptop } from 'lucide-react';
 
 interface ProductImageProps {
@@ -10,8 +10,27 @@ interface ProductImageProps {
   eager?: boolean;
 }
 
+/** Waits before asking again for a photo that did not load (weak connection or a busy server). */
+const RETRY_DELAYS = [1500, 5000];
+
 export function ProductImage({ src, alt, title, className = '', eager = false }: ProductImageProps) {
-  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const [broken, setBroken] = useState(false);
+  const failed = broken && attempt >= RETRY_DELAYS.length;
+
+  useEffect(() => {
+    setAttempt(0);
+    setBroken(false);
+  }, [src]);
+
+  useEffect(() => {
+    if (!broken || attempt >= RETRY_DELAYS.length) return;
+    const timer = window.setTimeout(() => {
+      setBroken(false);
+      setAttempt((n) => n + 1);
+    }, RETRY_DELAYS[attempt]);
+    return () => window.clearTimeout(timer);
+  }, [broken, attempt]);
 
   if (failed || !src) {
     return (
@@ -28,12 +47,13 @@ export function ProductImage({ src, alt, title, className = '', eager = false }:
 
   return (
     <img
-      src={src}
+      key={attempt}
+      src={attempt === 0 ? src : `${src}${src.includes('?') ? '&' : '?'}retry=${attempt}`}
       alt={alt}
       loading={eager ? 'eager' : 'lazy'}
       decoding="async"
       referrerPolicy="no-referrer"
-      onError={() => setFailed(true)}
+      onError={() => setBroken(true)}
       className={className}
     />
   );
