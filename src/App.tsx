@@ -958,7 +958,7 @@ export function App() {
               </p>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6">
               {giftItems().map((gift, idx) => (
                 <div key={gift} className="rounded-2xl border border-white/15 p-6">
                   <span className="font-mono-tabular text-[12px] text-primary">0{idx + 1} • {t('В ПОДАРОК', 'FREE GIFT')}</span>
@@ -968,6 +968,10 @@ export function App() {
               <div className="rounded-2xl border border-primary p-6">
                 <span className="font-mono-tabular text-[12px] text-primary">{t('ДОСТАВКА ПО КР', 'DELIVERY IN KYRGYZSTAN')}</span>
                 <h3 className="font-display text-xl font-medium text-white mt-1">{t('Бесплатно от 50 000 сом', 'Free from 50,000 som')}</h3>
+              </div>
+              <div className="rounded-2xl border border-primary p-6 sm:max-lg:col-span-2">
+                <span className="font-mono-tabular text-[12px] text-primary">{t('ГАРАНТИЯ', 'WARRANTY', 'КЕПИЛДИК')}</span>
+                <h3 className="font-display text-xl font-medium text-white mt-1">{t('6 месяцев', '6 months', '6 ай')}</h3>
               </div>
             </div>
           </div>
@@ -1006,6 +1010,7 @@ export function App() {
           <div className="flex flex-wrap items-center gap-6 font-mono-tabular text-[12px]">
             <span className="text-white/70">{t('Кэшбэк 3% / 5%', 'Cashback 3% / 5%')}</span>
             <span className="text-white/70">{t('Доставка 0 сом от 50 000', 'Free delivery from 50,000 som')}</span>
+            <span className="text-white/70">{t('Гарантия 6 месяцев', '6-month warranty', 'Кепилдик 6 ай')}</span>
             <a
               href={getWhatsAppUrl(
                 t('Здравствуйте! Хочу уточнить наличие ноутбуков в Megaline.', 'Hello! I’d like to check which laptops Megaline has in stock.')
