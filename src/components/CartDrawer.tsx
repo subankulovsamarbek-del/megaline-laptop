@@ -56,7 +56,7 @@ interface CartDrawerProps {
 }
 
 const FREE_DELIVERY_THRESHOLD = 50000;
-const DELIVERY_FEE = 500;
+const DELIVERY_FEE = 300;
 
 export function CartDrawer({
   open,
