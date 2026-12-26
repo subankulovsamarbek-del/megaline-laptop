@@ -971,7 +971,11 @@ export function App() {
               </div>
               <div className="rounded-2xl border border-primary p-6 sm:max-lg:col-span-2">
                 <span className="font-mono-tabular text-[12px] text-primary">{t('ГАРАНТИЯ', 'WARRANTY', 'КЕПИЛДИК')}</span>
-                <h3 className="font-display text-xl font-medium text-white mt-1">{t('6 месяцев', '6 months', '6 ай')}</h3>
+                <h3 className="font-display text-xl font-medium text-white mt-1">
+                  {t('Новые: 12 мес.', 'New: 12 months', 'Жаңы: 12 ай')}
+                  <br />
+                  {t('Привозные: 6 мес.', 'Imported: 6 months', 'Чет өлкөдөн: 6 ай')}
+                </h3>
               </div>
             </div>
           </div>
@@ -1010,7 +1014,7 @@ export function App() {
           <div className="flex flex-wrap items-center gap-6 font-mono-tabular text-[12px]">
             <span className="text-white/70">{t('Кэшбэк 3% / 5%', 'Cashback 3% / 5%')}</span>
             <span className="text-white/70">{t('Доставка 0 сом от 50 000', 'Free delivery from 50,000 som')}</span>
-            <span className="text-white/70">{t('Гарантия 6 месяцев', '6-month warranty', 'Кепилдик 6 ай')}</span>
+            <span className="text-white/70">{t('Гарантия до 12 месяцев', 'Up to 12-month warranty', 'Кепилдик 12 айга чейин')}</span>
             <a
               href={getWhatsAppUrl(
                 t('Здравствуйте! Хочу уточнить наличие ноутбуков в Megaline.', 'Hello! I’d like to check which laptops Megaline has in stock.')
