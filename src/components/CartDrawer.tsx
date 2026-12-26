@@ -22,6 +22,7 @@ import {
 import { useCatalog } from '../data/catalog';
 import { pcs, trData, useLang } from '../i18n';
 import { ProductImage } from './ProductImage';
+import { localizedStore, STORE_BRANCHES } from './LocationsSection';
 import { WhatsAppIcon } from './WhatsAppIcon';
 
 export interface CartItem {
@@ -37,7 +38,10 @@ export interface ConfirmedOrder {
   orderNumber: string;
   customerName: string;
   phone: string;
+  /** Delivery address; empty when the customer picks the order up. */
   address: string;
+  /** Store where the customer picks the order up; null for delivery. */
+  pickupStoreId: string | null;
   paymentMethod: 'cod' | 'transfer';
   totalUnits: number;
   total: number;
@@ -58,6 +62,14 @@ interface CartDrawerProps {
 const FREE_DELIVERY_THRESHOLD = 50000;
 const DELIVERY_FEE = 300;
 
+/** Look of a button that is one of several choices in the form. */
+const choiceClass = (active: boolean): string =>
+  `text-left px-3.5 py-2.5 rounded-lg border text-xs transition-colors ${
+    active
+      ? 'border-[#00FF19] bg-[#00FF19]/10 text-white font-semibold'
+      : 'border-white/15 text-white hover:bg-white/10'
+  }`;
+
 export function CartDrawer({
   open,
   items,
@@ -71,7 +83,9 @@ export function CartDrawer({
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [customerName, setCustomerName] = useState('');
   const [phone, setPhone] = useState('');
+  const [handover, setHandover] = useState<'delivery' | 'pickup'>('delivery');
   const [address, setAddress] = useState('');
+  const [pickupStoreId, setPickupStoreId] = useState<string | null>(null);
   const [paymentMethod, setPaymentMethod] = useState<'cod' | 'transfer'>('cod');
   const [formError, setFormError] = useState<string | null>(null);
   const [confirmedOrder, setConfirmedOrder] = useState<ConfirmedOrder | null>(null);
@@ -87,6 +101,14 @@ export function CartDrawer({
 
   if (!open) return null;
 
+  /** City and address of a store in the current language. */
+  const storeLine = (id: string | null): string => {
+    const store = STORE_BRANCHES.find((s) => s.id === id);
+    if (!store) return '';
+    const { city, address: street } = localizedStore(store, lang);
+    return `${city}, ${street}`;
+  };
+
   /** The whole request as WhatsApp text: everything the shop needs to call back and deliver. */
   const orderMessage = (order: ConfirmedOrder): string =>
     [
@@ -100,18 +122,20 @@ export function CartDrawer({
         (i, n) => `${n + 1}. ${i.name} (${i.configLabel}) × ${i.quantity} ${pcs()} = ${formatSom(i.lineTotal)}`
       ),
       '',
-      `${t('Доставка', 'Delivery', 'Жеткирүү')}: ${
-        order.delivery === 0 ? t('Бесплатно', 'Free') : formatSom(order.delivery)
-      }`,
+      order.pickupStoreId
+        ? `${t('Самовывоз', 'Store pickup', 'Өзүм алып кетем')}: ${storeLine(order.pickupStoreId)}`
+        : `${t('Доставка', 'Delivery', 'Жеткирүү')}: ${
+            order.delivery === 0 ? t('Бесплатно', 'Free') : formatSom(order.delivery)
+          }`,
       `${t('Итого', 'Total')}: ${formatSom(order.total)}`,
       ...(order.cashback > 0 ? [`${t('Кэшбэк', 'Cashback')}: ${formatSom(order.cashback)}`] : []),
       '',
       `${t('Имя', 'Name', 'Аты')}: ${order.customerName}`,
       `${t('Телефон', 'Phone', 'Телефон')}: ${order.phone}`,
-      `${t('Адрес', 'Address', 'Дареги')}: ${order.address}`,
+      ...(order.pickupStoreId ? [] : [`${t('Адрес', 'Address', 'Дареги')}: ${order.address}`]),
       `${t('Оплата', 'Payment')}: ${
         order.paymentMethod === 'cod'
-          ? t('При получении (наличными / QR)', 'On delivery (cash / QR)')
+          ? t('При получении (наличными / QR)', 'On receipt (cash / QR)')
           : t('Перевод / Безналичный расчёт', 'Bank transfer / invoice')
       }`,
     ].join('\n');
@@ -145,8 +169,9 @@ export function CartDrawer({
   // No discounts: the full price is paid and bulk orders earn cashback.
   const cashbackRate = getCashbackRate(totalUnits);
   const cashbackAmount = Math.round(subtotal * cashbackRate);
-  const deliveryCost =
+  const deliveryFee =
     resolvedItems.length === 0 || subtotal >= FREE_DELIVERY_THRESHOLD ? 0 : DELIVERY_FEE;
+  const deliveryCost = handover === 'pickup' ? 0 : deliveryFee;
   const grandTotal = subtotal + deliveryCost;
 
   const unitsToTier5 = Math.max(0, 5 - totalUnits);
@@ -154,12 +179,19 @@ export function CartDrawer({
 
   const handleSubmitOrder = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!customerName.trim() || !phone.trim() || !address.trim()) {
+    const pickup = handover === 'pickup';
+    if (!customerName.trim() || !phone.trim() || !(pickup ? pickupStoreId : address.trim())) {
       setFormError(
-        t(
-          'Пожалуйста, заполните имя/компанию, телефон и адрес доставки.',
-          'Please fill in your name/company, phone and delivery address.'
-        )
+        pickup
+          ? t(
+              'Пожалуйста, заполните имя/компанию и телефон и выберите филиал.',
+              'Please fill in your name/company and phone and choose a store.',
+              'Сураныч, атыңызды же компанияны, телефонду толтуруп, филиалды тандаңыз.'
+            )
+          : t(
+              'Пожалуйста, заполните имя/компанию, телефон и адрес доставки.',
+              'Please fill in your name/company, phone and delivery address.'
+            )
       );
       return;
     }
@@ -171,7 +203,8 @@ export function CartDrawer({
       orderNumber: orderNum,
       customerName: customerName.trim(),
       phone: phone.trim(),
-      address: address.trim(),
+      address: pickup ? '' : address.trim(),
+      pickupStoreId: pickup ? pickupStoreId : null,
       paymentMethod,
       totalUnits,
       total: grandTotal,
@@ -315,14 +348,20 @@ export function CartDrawer({
                   <span className="font-medium text-white text-right">{confirmedOrder.phone}</span>
                 </div>
                 <div className="flex justify-between gap-4">
-                  <span className="text-white/60">{t('Адрес доставки', 'Delivery address')}</span>
-                  <span className="font-medium text-white text-right">{confirmedOrder.address}</span>
+                  <span className="text-white/60">
+                    {confirmedOrder.pickupStoreId
+                      ? t('Самовывоз', 'Store pickup', 'Өзүм алып кетем')
+                      : t('Адрес доставки', 'Delivery address')}
+                  </span>
+                  <span className="font-medium text-white text-right">
+                    {confirmedOrder.pickupStoreId ? storeLine(confirmedOrder.pickupStoreId) : confirmedOrder.address}
+                  </span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-white/60">{t('Оплата', 'Payment')}</span>
                   <span className="font-medium text-white">
                     {confirmedOrder.paymentMethod === 'cod'
-                      ? t('При получении (наличными / QR)', 'On delivery (cash / QR)')
+                      ? t('При получении (наличными / QR)', 'On receipt (cash / QR)')
                       : t('Перевод / Безналичный расчёт', 'Bank transfer / invoice')}
                   </span>
                 </div>
@@ -427,12 +466,6 @@ export function CartDrawer({
                 </button>
               </div>
 
-              {formError && (
-                <div className="text-xs text-rose-400 bg-rose-500/10 border border-rose-500/40 rounded-lg px-3 py-2">
-                  {formError}
-                </div>
-              )}
-
               <div>
                 <label className="block text-xs font-medium text-white/60 mb-1">
                   {t('Имя или название магазина / компании', 'Your name or shop / company name')}
@@ -460,17 +493,86 @@ export function CartDrawer({
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-white/60 mb-1">
-                  {t('Город и адрес доставки', 'City and delivery address')}
-                </label>
-                <input
-                  type="text"
-                  value={address}
-                  onChange={(e) => setAddress(e.target.value)}
-                  placeholder={t('Бишкек, ул. Киевская, д. 45 / самовывоз', 'Bishkek, 45 Kievskaya St. / store pickup')}
-                  className="w-full rounded-lg border border-white/15 px-3.5 py-2.5 text-sm text-white focus:border-[#00FF19] focus:outline-none"
-                />
+                <div className="text-xs font-medium text-white/60 mb-2">
+                  {t('Как получить заказ', 'How to get your order', 'Заказды кантип аласыз')}
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  {(['delivery', 'pickup'] as const).map((option) => {
+                    const fee = option === 'pickup' ? 0 : deliveryFee;
+                    return (
+                      <button
+                        key={option}
+                        type="button"
+                        aria-pressed={handover === option}
+                        onClick={() => {
+                          setHandover(option);
+                          setFormError(null);
+                        }}
+                        className={choiceClass(handover === option)}
+                      >
+                        <span className="block text-sm">
+                          {option === 'pickup'
+                            ? t('Заберу сам', 'I’ll pick it up', 'Өзүм алып кетем')
+                            : t('Доставка', 'Delivery', 'Жеткирүү')}
+                        </span>
+                        <span className="block mt-0.5 font-normal text-white/60">
+                          {fee === 0 ? t('Бесплатно', 'Free') : formatSom(fee)}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
+
+              {handover === 'pickup' ? (
+                <div>
+                  <div className="text-xs font-medium text-white/60 mb-2">
+                    {t('Выберите филиал', 'Choose a store', 'Филиалды тандаңыз')}
+                  </div>
+                  <div className="grid grid-cols-1 gap-2">
+                    {STORE_BRANCHES.map((branch) => {
+                      const store = localizedStore(branch, lang);
+                      return (
+                        <button
+                          key={store.id}
+                          type="button"
+                          aria-pressed={pickupStoreId === store.id}
+                          onClick={() => {
+                            setPickupStoreId(store.id);
+                            setFormError(null);
+                          }}
+                          className={choiceClass(pickupStoreId === store.id)}
+                        >
+                          <span className="block text-sm">{store.city}</span>
+                          <span className="block mt-0.5 font-normal text-white/60">
+                            {store.address} · {store.hours}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <p className="mt-2 text-xs text-white/60">
+                    {t(
+                      'Перед приездом дождитесь ответа в WhatsApp: мы подтвердим, что ноутбук готов.',
+                      'Please wait for our WhatsApp reply before you come: we will confirm that your laptop is ready.',
+                      'Келерден мурун WhatsApp’тагы жоопту күтүңүз: ноутбук даяр экенин ырастайбыз.'
+                    )}
+                  </p>
+                </div>
+              ) : (
+                <div>
+                  <label className="block text-xs font-medium text-white/60 mb-1">
+                    {t('Город и адрес доставки', 'City and delivery address')}
+                  </label>
+                  <input
+                    type="text"
+                    value={address}
+                    onChange={(e) => setAddress(e.target.value)}
+                    placeholder={t('Бишкек, ул. Киевская, д. 45', 'Bishkek, 45 Kievskaya St.')}
+                    className="w-full rounded-lg border border-white/15 px-3.5 py-2.5 text-sm text-white focus:border-[#00FF19] focus:outline-none"
+                  />
+                </div>
+              )}
 
               <div>
                 <div className="text-xs font-medium text-white/60 mb-2">{t('Способ оплаты', 'Payment method')}</div>
@@ -478,25 +580,17 @@ export function CartDrawer({
                   <button
                     type="button"
                     onClick={() => setPaymentMethod('cod')}
-                    className={`text-left px-3.5 py-2.5 rounded-lg border text-xs transition-colors ${
-                      paymentMethod === 'cod'
-                        ? 'border-[#00FF19] bg-[#00FF19]/10 text-white font-semibold'
-                        : 'border-white/15 text-white hover:bg-white/10'
-                    }`}
+                    className={choiceClass(paymentMethod === 'cod')}
                   >
                     {t(
                       'При получении (наличными / MBank / Элсом после проверки)',
-                      'On delivery (cash / MBank / Elsom after checking the laptop)'
+                      'On receipt (cash / MBank / Elsom after checking the laptop)'
                     )}
                   </button>
                   <button
                     type="button"
                     onClick={() => setPaymentMethod('transfer')}
-                    className={`text-left px-3.5 py-2.5 rounded-lg border text-xs transition-colors ${
-                      paymentMethod === 'transfer'
-                        ? 'border-[#00FF19] bg-[#00FF19]/10 text-white font-semibold'
-                        : 'border-white/15 text-white hover:bg-white/10'
-                    }`}
+                    className={choiceClass(paymentMethod === 'transfer')}
                   >
                     {t('Оптовый расчёт / счёт на оплату для бизнеса', 'Wholesale payment / invoice for businesses')}
                   </button>
@@ -584,7 +678,11 @@ export function CartDrawer({
                 <span className="text-white">{t('сумка, коврик, мышка', 'bag, mouse pad, mouse')}</span>
               </div>
               <div className="flex justify-between text-white/60">
-                <span>{t('Доставка по Бишкеку / КР', 'Delivery in Bishkek / Kyrgyzstan')}</span>
+                <span>
+                  {handover === 'pickup'
+                    ? t('Самовывоз', 'Store pickup', 'Өзүм алып кетем')
+                    : t('Доставка по Бишкеку / КР', 'Delivery in Bishkek / Kyrgyzstan')}
+                </span>
                 <span className="font-mono-tabular text-white">
                   {deliveryCost === 0 ? t('Бесплатно', 'Free') : formatSom(deliveryCost)}
                 </span>
@@ -603,6 +701,13 @@ export function CartDrawer({
                   {t('Кэшбэк', 'Cashback')} {Math.round(cashbackRate * 100)}%
                 </span>
                 <span className="font-mono-tabular">{formatSom(cashbackAmount)}</span>
+              </div>
+            )}
+
+            {/* Next to the button, so it is visible however far the form is scrolled. */}
+            {checkoutOpen && formError && (
+              <div role="alert" className="text-xs text-rose-400 bg-rose-500/10 border border-rose-500/40 rounded-lg px-3 py-2">
+                {formError}
               </div>
             )}
 

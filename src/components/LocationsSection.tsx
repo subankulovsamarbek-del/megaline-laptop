@@ -2,7 +2,7 @@ import React from 'react';
 import { ExternalLink, MapPin } from 'lucide-react';
 import { getWhatsAppUrl, WHATSAPP_DISPLAY } from '../data/laptops';
 import { WhatsAppIcon } from './WhatsAppIcon';
-import { useLang } from '../i18n';
+import { Lang, useLang } from '../i18n';
 
 interface BranchTexts {
   city: string;
@@ -27,7 +27,7 @@ interface StoreBranch {
   embedUrl?: string;
 }
 
-const STORE_BRANCHES: StoreBranch[] = [
+export const STORE_BRANCHES: StoreBranch[] = [
   {
     id: 'osh',
     city: 'г. Ош',
@@ -79,6 +79,11 @@ const STORE_BRANCHES: StoreBranch[] = [
   },
 ];
 
+/** The store with its texts in the given language. */
+export function localizedStore(store: StoreBranch, lang: Lang): StoreBranch {
+  return lang === 'ru' ? store : { ...store, ...store[lang] };
+}
+
 function buildEmbedUrl(apiKey: string, query: string, language: string): string {
   const params = new URLSearchParams({
     key: apiKey,
@@ -119,7 +124,7 @@ export function LocationsSection() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-7 items-stretch">
           {STORE_BRANCHES.map((store) => {
             const directionsUrl = store.mapsUrl ?? buildDirectionsUrl(store.embedQuery);
-            const branch = lang === 'ru' ? store : { ...store, ...store[lang] };
+            const branch = localizedStore(store, lang);
 
             return (
               <article
