@@ -34,6 +34,7 @@ import { ProductImage } from './components/ProductImage';
 import { ProductModal } from './components/ProductModal';
 import { CartDrawer, CartItem } from './components/CartDrawer';
 import { ComparisonSection } from './components/ComparisonSection';
+import { FaqSection } from './components/FaqSection';
 import { LocationsSection } from './components/LocationsSection';
 import { WhatsAppIcon } from './components/WhatsAppIcon';
 
@@ -987,6 +988,8 @@ export function App() {
           onToggleCompare={handleToggleCompare}
           onSelectProduct={setActiveProduct}
         />
+
+        <FaqSection />
 
         <LocationsSection />
       </main>
