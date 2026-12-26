@@ -6,9 +6,11 @@ interface ProductImageProps {
   alt: string;
   title: string;
   className?: string;
+  /** Load right away (for the first screen); other photos wait until they are near the screen. */
+  eager?: boolean;
 }
 
-export function ProductImage({ src, alt, title, className = '' }: ProductImageProps) {
+export function ProductImage({ src, alt, title, className = '', eager = false }: ProductImageProps) {
   const [failed, setFailed] = useState(false);
 
   if (failed || !src) {
@@ -28,6 +30,8 @@ export function ProductImage({ src, alt, title, className = '' }: ProductImagePr
     <img
       src={src}
       alt={alt}
+      loading={eager ? 'eager' : 'lazy'}
+      decoding="async"
       referrerPolicy="no-referrer"
       onError={() => setFailed(true)}
       className={className}

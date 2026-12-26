@@ -1,9 +1,9 @@
-import heroStudioImg from '../assets/images/hero_megaline_studio_1796984858714.jpg';
-import airSilverImg from '../assets/images/laptop_ultrabook_silver_1796984859246.jpg';
-import proGraphiteImg from '../assets/images/laptop_pro_graphite_1796984860243.jpg';
-import gamingTitanImg from '../assets/images/laptop_gaming_titan_1796984857719.jpg';
-import carbonWorkImg from '../assets/images/laptop_workstation_carbon_1796984859250.jpg';
-import studentLiteImg from '../assets/images/laptop_student_sage_1796984860348.jpg';
+import heroStudioImg from '../assets/images/hero_megaline_studio_1796984858714.webp';
+import airSilverImg from '../assets/images/laptop_ultrabook_silver_1796984859246.webp';
+import proGraphiteImg from '../assets/images/laptop_pro_graphite_1796984860243.webp';
+import gamingTitanImg from '../assets/images/laptop_gaming_titan_1796984857719.webp';
+import carbonWorkImg from '../assets/images/laptop_workstation_carbon_1796984859250.webp';
+import studentLiteImg from '../assets/images/laptop_student_sage_1796984860348.webp';
 import { getLang, tr, trData } from '../i18n';
 
 export type LaptopBrand = string;

@@ -451,6 +451,7 @@ export function App() {
                     src={HERO_IMAGE}
                     alt={t('Коллекция ноутбуков Megaline', 'Megaline laptop collection')}
                     title="Megaline"
+                    eager
                     className="absolute inset-0 w-full h-full object-cover"
                   />
                 </div>

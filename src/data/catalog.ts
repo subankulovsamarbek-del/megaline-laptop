@@ -1,9 +1,9 @@
 import { useEffect, useSyncExternalStore } from 'react';
 import { LAPTOPS, LaptopProduct } from './laptops';
-import silverImg from '../assets/images/laptop_ultrabook_silver_1796984859246.jpg';
-import businessImg from '../assets/images/laptop_workstation_carbon_1796984859250.jpg';
-import graphiteImg from '../assets/images/laptop_pro_graphite_1796984860243.jpg';
-import lightImg from '../assets/images/laptop_student_sage_1796984860348.jpg';
+import silverImg from '../assets/images/laptop_ultrabook_silver_1796984859246.webp';
+import businessImg from '../assets/images/laptop_workstation_carbon_1796984859250.webp';
+import graphiteImg from '../assets/images/laptop_pro_graphite_1796984860243.webp';
+import lightImg from '../assets/images/laptop_student_sage_1796984860348.webp';
 
 /** A stand-in photo for items without one in MoySklad, picked by the kind of laptop. */
 function samplePhoto(l: LaptopProduct): string {
