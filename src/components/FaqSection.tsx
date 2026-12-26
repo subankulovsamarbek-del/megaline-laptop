@@ -41,11 +41,11 @@ export function FaqSection() {
       ),
     },
     {
-      q: t('Сколько стоит доставка?', 'How much is delivery?', 'Жеткирүү канча турат?'),
+      q: t('Есть ли доставка?', 'Do you deliver?', 'Жеткирүү барбы?'),
       a: t(
-        'При заказе от 50 000 сом доставка по Кыргызстану бесплатная, до этой суммы 500 сом. Можно забрать самому в Бишкеке или Оше.',
-        'Delivery across Kyrgyzstan is free for orders from 50,000 som and costs 500 som below that. You can also pick up your order in Bishkek or Osh.',
-        '50 000 сомдон баштап Кыргызстан боюнча жеткирүү акысыз, андан аз болсо 500 сом. Бишкектен же Оштон өзүңүз алып кетсеңиз да болот.'
+        'Да. При заказе от 50 000 сом доставка по Кыргызстану бесплатная. Можно забрать самому: у нас 2 филиала, в Бишкеке и Оше.',
+        'Yes. Delivery across Kyrgyzstan is free for orders from 50,000 som. You can also pick up your order yourself: we have 2 stores, in Bishkek and Osh.',
+        'Ооба. 50 000 сомдон баштап Кыргызстан боюнча жеткирүү акысыз. Өзүңүз алып кетсеңиз да болот: 2 филиалыбыз бар, Бишкекте жана Ошто.'
       ),
     },
   ];
